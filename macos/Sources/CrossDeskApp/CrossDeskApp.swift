@@ -166,6 +166,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         _ = addItem(l10n.menuOpenSetup, #selector(openSetupWindow))
         if !controller.axTrusted && !controller.isDemo {
             _ = addItem(l10n.menuGrantAx, #selector(grantAx))
+            _ = addItem(l10n.restartAppButton, #selector(relaunchApp))
         }
         if controller.cursorLocked {
             _ = addItem("🔒 \(l10n.cursorLockedBanner)")
@@ -211,18 +212,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             _ = addItem(controller.wantSound ? l10n.pauseForwarding : l10n.resumeForwarding, #selector(toggleSound))
         }
         _ = addItem(controller.wantKeys ? l10n.disconnectKeys : l10n.connectKeys, #selector(toggleKeys))
+        let clipItem = addItem(l10n.clipboardSyncLabel, #selector(toggleClipboard))
+        clipItem.state = controller.clipboardSync ? .on : .off
 
         menu.addItem(.separator())
         _ = addItem(l10n.quitButton, #selector(quit), "q")
     }
 
     @objc func grantAx() { controller.requestAccessibility() }
+    @objc func relaunchApp() { controller.relaunchApp() }
     @objc func findCursorNow() { controller.findCursor(centerPrimary: false) }
     @objc func findCursorPrimary() { controller.findCursor(centerPrimary: true) }
     @objc func muteToggle() { controller.toggleMute() }
     @objc func toggleVolSync() { controller.syncVolume.toggle() }
     @objc func toggleSound() { controller.toggleAudio() }
     @objc func toggleKeys() { controller.toggleKeys() }
+    @objc func toggleClipboard() { controller.clipboardSync.toggle() }
     @objc func quit() { NSApp.terminate(nil) }
     @objc func dailyMode() { controller.changeMode(toDual: false) }
     @objc func dualMode() { controller.changeMode(toDual: true) }
@@ -349,6 +354,15 @@ enum ScreenshotExporter {
             colorScheme: .light,
             width: 560,
             to: dirURL.appendingPathComponent("setup-sheet-light.png")
+        )
+
+        let setupKvmLight = SetupSheetView(controller: controller, initialTab: .kvm, onClose: {})
+        try renderRetinaPNG(
+            view: setupKvmLight,
+            appearanceName: .aqua,
+            colorScheme: .light,
+            width: 560,
+            to: dirURL.appendingPathComponent("setup-kvm-light.png")
         )
     }
 

@@ -258,7 +258,14 @@ class TestExampleProfile(unittest.TestCase):
             self.assertIn(section, data)
         self.assertEqual(data["network"]["controlPort"], 24801)
         self.assertEqual(data["network"]["discoveryPort"], 24802)
-        self.assertEqual(data["network"]["deskflowPort"], 24800)
+        self.assertNotIn("deskflowPort", data["network"])
+        kvm = data["kvm"]
+        self.assertTrue(kvm["enabled"])
+        self.assertTrue(kvm["clipboardSync"])
+        self.assertIn("naturalScroll", kvm)
+        self.assertGreater(kvm["mouseSensitivity"], 0)
+        self.assertGreaterEqual(kvm["switchDelayMs"], 0)
+        self.assertGreaterEqual(kvm["switchCornerSize"], 0)
         shared = data["displays"]["sharedMonitor"]
         self.assertIn(shared["positionInDualMode"], ("left", "right"))
         self.assertGreaterEqual(shared["ddcMacInputCode"], 0)

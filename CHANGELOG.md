@@ -4,6 +4,23 @@ All notable changes to CrossDesk will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-29
+
+### Added
+- **Built-In Native KVM Engine (`CrossDesk/2` Frame `-101`)**: Full standalone mouse and keyboard sharing multiplexed over the existing pinned mutual-TLS 1.2 session (`TCP :24801`), carrying `EnterMac` (`0x01`), `LeaveMac` (`0x02`), `MouseMoveRelative` (`0x03`), `MouseButton` (`0x04`), `MouseWheel` (`0x05`), `KeyEvent` (`0x06`), `ReleaseAll` (`0x07`), and `ClipboardText` (`0x08`) frames up to 256 KiB alongside macOS outbound commands `'R'` (`ReturnToWindows`), `'C'` (`MacClipboardText`), and `'N'` (`SetNativeKvmEnabled`).
+- **Windows Raw Input & Unified Low-Level Hook Capture**: Dedicated STA `NativeKvmServer` capturing unclamped relative `WM_INPUT` mouse deltas (4 ms coalescing with immediate flush before click, scroll, and key events), `WH_MOUSE_LL` button and wheel forwarding with silent bottom-right corner parking, and unified `WH_KEYBOARD_LL` PS/2 Set 1 scan code forwarding.
+- **macOS Native `CGEvent` Input Injection & PS/2 Set 1 Keycode Map**: Complete 104+ key PS/2 Set 1 (`scanCode`, `extended`) to macOS `CGKeyCode` translation table (`KeyCodeMap`), accurate `flagsChanged` and `CGEventFlags` synchronization for macOS IMEs and shortcuts, multi-click tracking, optional natural scrolling, mouse sensitivity multiplier, and `swapMacCtrlCmd`.
+- **True Physical Per-Display Edge Clamping**: macOS tracks cursor coordinates per physical `CGDirectDisplayID` with normalized vertical crossing (`normY`), configurable edge dwell (`switchDelayMs`), and top/bottom corner dead-zones (`switchCornerSize`), so outer display edges (including MacBook's right edge) clamp cleanly instead of warping across Windows.
+- **Bidirectional Anti-Echo Clipboard Sync**: Event-driven Windows `AddClipboardFormatListener` (`WM_CLIPBOARDUPDATE`, zero polling) paired with macOS `NSPasteboard` change tracking (350 ms only while connected and enabled) with anti-echo loop suppression for UTF-8 text up to 256 KiB.
+- **Anti-Stuck-Key Failsafes & Emergency Escape (`Ctrl+Alt+Home`)**: Reserved local Windows hotkeys (`Ctrl+Alt+Home` force-return to Windows Primary center, `Ctrl+Alt+Delete` / `Win+L` pass-through auto-release), session/suspend/disconnect recovery, and macOS `ReleaseAll` releasing every tracked key and mouse button cleanly.
+- **Clean v2 `profile.json` KVM Configuration**: Added `kvm.enabled`, `kvm.clipboardSync`, `kvm.naturalScroll`, `kvm.mouseSensitivity`, `kvm.swapMacCtrlCmd`, `kvm.switchDelayMs`, and `kvm.switchCornerSize` with backward-compatible JSON decoding for v1 profiles.
+
+### Removed
+- **Deskflow Runtime & TCP `:24800` Dependency**: Completely removed `deskflow-core` subprocess hosting, Deskflow GUI/config patching, and TCP port `24800`. CrossDesk v2.0 runs as two standalone native applications (`CrossDesk.app` and `CrossDesk.exe`) over `TCP :24801` (mTLS) and `UDP :24802` (LAN discovery).
+
+### Changed
+- **Protocol, Brand Diagrams, GitHub Pages Showcase, and Bilingual Documentation**: Updated `protocol/PROTOCOL.md`, `protocol/profile.example.json`, `assets/architecture.svg`, `docs/assets/architecture.svg`, `assets/banner.svg`, `docs/` interactive showcase, `README.md`, and `README.zh-CN.md` for CrossDesk v2.0 standalone native KVM.
+
 ## [1.0.2] - 2026-12-29
 
 ### Fixed

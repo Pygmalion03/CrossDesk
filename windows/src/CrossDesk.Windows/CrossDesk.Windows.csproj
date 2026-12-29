@@ -9,9 +9,9 @@
     <LangVersion>12.0</LangVersion>
     <RootNamespace>CrossDesk.Windows</RootNamespace>
     <AssemblyName>CrossDesk</AssemblyName>
-    <Version>1.0.0</Version>
+    <Version>2.0.0</Version>
     <Product>CrossDesk</Product>
-    <Description>CrossDesk Windows Companion</Description>
+    <Description>CrossDesk Windows Companion with Built-in Native KVM</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\CrossDesk.Core\CrossDesk.Core.csproj" />

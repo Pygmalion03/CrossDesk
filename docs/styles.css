@@ -301,6 +301,7 @@ input {
   max-width: 58ch;
   font-size: var(--text-body);
   color: var(--ink-secondary);
+  text-wrap: balance;
 }
 
 .hero-cta-wrap {
@@ -450,7 +451,7 @@ input {
 .desk-stage {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.06fr) 96px minmax(0, 1.2fr) 86px minmax(0, 0.86fr);
+  grid-template-columns: minmax(0, 1.06fr) 92px minmax(0, 1.18fr) 84px minmax(0, 0.94fr);
   align-items: end;
   padding: 32px 26px 24px;
   background-image: linear-gradient(to bottom, transparent 0%, transparent calc(100% - 28px), var(--border) calc(100% - 28px), var(--border) calc(100% - 27px), var(--surface-subtle) calc(100% - 27px));
@@ -544,6 +545,30 @@ input {
 
 .hardware-display.is-mac .ownership-bar { background-color: var(--mac); }
 .hardware-display.is-win .ownership-bar { background-color: var(--win); }
+
+.edge-clamp-line {
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  width: 2.5px;
+  border-radius: 2px;
+  background-color: var(--mac);
+  opacity: 0.42;
+  pointer-events: none;
+  transition: opacity var(--dur-med) var(--ease-out);
+}
+
+.edge-clamp-left {
+  left: 3px;
+}
+
+.edge-clamp-right {
+  right: 3px;
+}
+
+.desk-simulator[data-mode="dual"] .edge-clamp-left {
+  opacity: 0;
+}
 
 .display-top-row,
 .display-footer-row {
@@ -757,9 +782,9 @@ input {
 .bridge-arrow-left { fill: var(--mac); transition: fill var(--dur-med) var(--ease-out); }
 .bridge-arrow-right { fill: var(--win); transition: fill var(--dur-med) var(--ease-out); }
 
-.bridge-proportional .bridge-track { stroke: var(--win); }
-.bridge-proportional .bridge-arrow-left { fill: var(--win); }
-.bridge-proportional .bridge-arrow-right { fill: var(--mac); }
+.bridge-native-kvm .bridge-track { stroke: var(--win); }
+.bridge-native-kvm .bridge-arrow-left { fill: var(--win); }
+.bridge-native-kvm .bridge-arrow-right { fill: var(--mac); }
 
 /* Dual Mode turns Left <-> Center into solid Native Windows Extended desktop */
 .desk-simulator[data-mode="dual"] #bridgeLeft .bridge-track {
@@ -789,7 +814,7 @@ input {
   word-break: keep-all;
 }
 
-.proportional-bracket {
+.edge-guard-bar {
   position: absolute;
   left: 4px;
   bottom: 34px;
@@ -797,16 +822,16 @@ input {
   height: 196px;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: space-between;
 }
 
-.bracket-deadzone {
-  flex: 0.39;
-  border-left: 1px dashed var(--border-strong);
+.guard-corner {
+  flex: 0.14;
+  border-left: 1.5px dashed var(--border-strong);
 }
 
-.bracket-active-band {
-  flex: 0.61;
+.guard-active {
+  flex: 0.72;
   border-left: 2.5px solid var(--mac);
   border-top: 2px solid var(--mac);
   border-bottom: 2px solid var(--mac);
@@ -819,7 +844,7 @@ input {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 14px 28px;
+  gap: 12px 28px;
   padding: 16px 24px;
   border-top: 1px solid var(--border);
   background-color: var(--surface);
@@ -830,17 +855,20 @@ input {
   align-items: baseline;
   gap: 10px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .routing-key {
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--ink);
+  flex-shrink: 0;
 }
 
 .routing-val {
   font-size: var(--text-sm);
   color: var(--ink-secondary);
+  overflow-wrap: anywhere;
 }
 
 /* ==================== SHARED SECTION RHYTHM ==================== */
@@ -1665,7 +1693,7 @@ input {
     height: 30px;
   }
 
-  .proportional-bracket {
+  .edge-guard-bar {
     display: none;
   }
 
@@ -1728,12 +1756,14 @@ input {
     width: 100%;
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: 1fr;
+    grid-auto-columns: minmax(0, 1fr);
   }
 
   .seg-btn {
-    padding: 7px 8px;
+    padding: 7px 6px;
     font-size: var(--text-sm);
+    line-height: 1.25;
+    white-space: normal;
     text-align: center;
   }
 

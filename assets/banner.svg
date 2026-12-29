@@ -33,7 +33,7 @@
       <stop offset="100%" stop-color="#0D8A6A" stop-opacity="0.18"/>
     </linearGradient>
 
-    <!-- KVM Bridge Lines -->
+    <!-- Native KVM Bridge Lines -->
     <linearGradient id="kvmBridgeLeft" x1="726" y1="146" x2="764" y2="146" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#0A66C2"/>
       <stop offset="100%" stop-color="#0D8A6A"/>
@@ -74,12 +74,12 @@
 
     <!-- Brand Wordmark + Chinese Subtitle -->
     <text x="100" y="42" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif" font-size="40" font-weight="700" letter-spacing="-1.2" fill="#111318">CrossDesk</text>
-    <text x="102" y="70" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Inter', sans-serif" font-size="16" font-weight="500" fill="#525B6B">跨屏桌面联动  ·  macOS + Windows</text>
+    <text x="102" y="70" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Inter', sans-serif" font-size="16" font-weight="500" fill="#525B6B">跨屏桌面联动  ·  v2.0 Standalone</text>
 
     <!-- Direct Value Proposition (Zero em-dashes, clean copy) -->
     <text x="0" y="136" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif" font-size="18" font-weight="600" fill="#111318">One desk. Two operating systems. Zero friction.</text>
-    <text x="0" y="168" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif" font-size="14.5" fill="#525B6B">DDC/CI display switching, split-speaker 48 kHz stereo</text>
-    <text x="0" y="191" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif" font-size="14.5" fill="#525B6B">over pinned mTLS 1.2, unified volume, and headless KVM.</text>
+    <text x="0" y="168" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif" font-size="14.5" fill="#525B6B">Built-in native KVM, clipboard sync, DDC/CI switching,</text>
+    <text x="0" y="191" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif" font-size="14.5" fill="#525B6B">and 48 kHz split-speaker stereo over one mTLS port.</text>
 
     <!-- Clean typographic legend (no boxed chips) -->
     <g transform="translate(0, 240)">
@@ -90,7 +90,7 @@
       <text x="108" y="0" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="13.5" font-weight="600" fill="#111318">Windows</text>
 
       <circle cx="204" cy="-4" r="4.5" fill="#64748B"/>
-      <text x="216" y="0" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="13.5" font-weight="500" fill="#525B6B">Zero Cloud LAN</text>
+      <text x="216" y="0" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="13.5" font-weight="500" fill="#525B6B">Zero Deskflow</text>
     </g>
   </g>
 
@@ -117,11 +117,12 @@
       <text x="582" y="200" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="10.5" font-weight="500" fill="#525B6B">Shared · Left Audio (L)</text>
     </g>
 
-    <!-- Bridge 1: Left <-> Center (KVM / Native Switch) -->
+    <!-- Bridge 1: Left <-> Center (Native KVM / Win32 Dual) -->
     <g>
       <line x1="737" y1="157" x2="769" y2="157" stroke="url(#kvmBridgeLeft)" stroke-width="2.5" stroke-dasharray="4 3"/>
       <polygon points="739,152 732,157 739,162" fill="#0A66C2"/>
       <polygon points="767,152 774,157 767,162" fill="#0D8A6A"/>
+      <text x="753" y="144" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="9.5" font-weight="600" fill="#525B6B">KVM</text>
     </g>
 
     <!-- 2. Center Display: Windows Primary ProDisplay 27" 4K -->
@@ -140,15 +141,15 @@
       <!-- Screen labels -->
       <text x="796" y="112" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="12" font-weight="600" fill="#111318">ProDisplay 27" 4K</text>
       <text x="796" y="129" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="10.5" font-weight="600" fill="#0D8A6A">Windows Primary</text>
-      <text x="796" y="202" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="10.5" fill="#525B6B">3840x2160 · WASAPI 48kHz</text>
+      <text x="796" y="202" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="10.5" fill="#525B6B">3840x2160 · Raw Input</text>
     </g>
 
-    <!-- Bridge 2: Center <-> Right (Proportional 0..61% Edge Mapping) -->
+    <!-- Bridge 2: Center <-> Right (Per-Display Native KVM Edge) -->
     <g>
       <line x1="966" y1="180" x2="998" y2="180" stroke="url(#kvmBridgeRight)" stroke-width="2.5" stroke-dasharray="4 3"/>
       <polygon points="968,175 961,180 968,185" fill="#0D8A6A"/>
       <polygon points="996,175 1003,180 996,185" fill="#0A66C2"/>
-      <text x="982" y="166" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="10" font-weight="600" fill="#525B6B">0..61%</text>
+      <text x="982" y="166" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="9.5" font-weight="600" fill="#525B6B">mTLS</text>
     </g>
 
     <!-- 3. Right Laptop: MacBook Built-In -->
@@ -157,6 +158,8 @@
       <rect x="1006" y="144" width="132" height="104" rx="10" fill="#FFFFFF" stroke="#0A66C2" stroke-width="2"/>
       <rect x="1013" y="151" width="118" height="86" rx="5" fill="#0A66C2" fill-opacity="0.09"/>
       <rect x="1013" y="151" width="118" height="4" rx="2" fill="#0A66C2"/>
+      <!-- Clean outer right-edge clamp cue -->
+      <rect x="1129" y="159" width="2" height="72" rx="1" fill="#0A66C2" fill-opacity="0.45"/>
       <!-- Laptop aluminum deck -->
       <path d="M 996 248 L 1148 248 C 1148 257 1141 262 1131 262 L 1013 262 C 1003 262 996 257 996 248 Z" fill="#C9D1DF"/>
       <rect x="1056" y="248" width="32" height="4" rx="2" fill="#9AA5B8"/>
@@ -170,9 +173,9 @@
     <path d="M 648 276 C 648 318, 1072 318, 1072 276" stroke="#0A66C2" stroke-opacity="0.34" stroke-width="1.6" stroke-dasharray="5 4" fill="none"/>
     <circle cx="648" cy="276" r="3" fill="#0A66C2"/>
     <circle cx="1072" cy="276" r="3" fill="#0A66C2"/>
-    <text x="860" y="324" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" font-weight="600" fill="#0A66C2">Split-Speaker Stereo (Left Monitor + Right MacBook)</text>
+    <text x="860" y="324" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" font-weight="600" fill="#0A66C2">Split-Speaker Stereo (Left Monitor + Right MacBook) · Clipboard Sync</text>
 
     <!-- Bottom Architectural Protocol Summary Line (Zero overlap!) -->
-    <text x="860" y="362" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="11.5" font-weight="500" fill="#525B6B">DDC/CI VCP 0x60   ·   mTLS :24801 Stereo   ·   Deskflow KVM :24800</text>
+    <text x="860" y="362" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="11.5" font-weight="500" fill="#525B6B">Built-In Native KVM · Zero Deskflow · Single-Port mTLS :24801</text>
   </g>
 </svg>

@@ -1,5 +1,4 @@
 using System.Buffers.Binary;
-using System.Diagnostics;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Security;
@@ -7,11 +6,11 @@ using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Security.Authentication;
 using System.Security.Cryptography.X509Certificates;
-using System.Text;
 using CrossDesk.Core;
 using CrossDesk.Windows.Audio;
 using CrossDesk.Windows.Beacon;
 using CrossDesk.Windows.Display;
+using CrossDesk.Windows.Kvm;
 
 namespace CrossDesk.Windows.Network;
 
@@ -29,441 +28,11 @@ internal sealed record HostStatusSnapshot(
     string? PeerIp,
     int LayoutStatus,
     string AudioSummary,
+    NativeKvmStatus KvmStatus,
+    bool ClipboardSyncEnabled,
+    bool CursorLocked,
     string? DetailMessage,
     string EffectiveLanguage);
-
-internal sealed class DeskflowSupervisor
-{
-    private readonly object _lock = new();
-    private Process? _process;
-
-    public static string? ResolveExecutable(DeskProfile profile)
-    {
-        if (!string.IsNullOrWhiteSpace(profile.Kvm.DeskflowExecutableWindows)
-            && File.Exists(profile.Kvm.DeskflowExecutableWindows))
-        {
-            return profile.Kvm.DeskflowExecutableWindows;
-        }
-
-        string localPrograms = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Programs",
-            "Deskflow",
-            "deskflow-core.exe");
-        if (File.Exists(localPrograms))
-        {
-            return localPrograms;
-        }
-
-        string programFiles = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
-            "Deskflow",
-            "deskflow-core.exe");
-        if (File.Exists(programFiles))
-        {
-            return programFiles;
-        }
-
-        return null;
-    }
-
-    public static string? ResolveSettingsDir(DeskProfile profile)
-    {
-        string? exe = ResolveExecutable(profile);
-        if (string.IsNullOrEmpty(exe))
-        {
-            return null;
-        }
-        string? dir = Path.GetDirectoryName(exe);
-        return string.IsNullOrEmpty(dir) ? null : Path.Combine(dir, "settings");
-    }
-
-    public static string? ResolveLogPath(DeskProfile profile)
-    {
-        string? settingsDir = ResolveSettingsDir(profile);
-        if (!string.IsNullOrEmpty(settingsDir))
-        {
-            string candidate = Path.Combine(settingsDir, "deskflow.log");
-            if (File.Exists(candidate))
-            {
-                return candidate;
-            }
-        }
-
-        string fallback = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Deskflow",
-            "deskflow.log");
-        return File.Exists(fallback) ? fallback : (settingsDir is not null ? Path.Combine(settingsDir, "deskflow.log") : null);
-    }
-
-    public static bool IsInstalled(DeskProfile profile) => ResolveExecutable(profile) is not null;
-
-    public static List<string> ReadConfiguredScreens(DeskProfile profile)
-    {
-        string? settingsDir = ResolveSettingsDir(profile);
-        if (string.IsNullOrEmpty(settingsDir))
-        {
-            return new List<string> { profile.Kvm.WindowsScreenName, profile.Kvm.MacScreenName };
-        }
-
-        string? iniContent = null;
-        string? homeContent = null;
-        try
-        {
-            string iniPath = Path.Combine(settingsDir, "Deskflow.conf");
-            if (File.Exists(iniPath))
-            {
-                iniContent = File.ReadAllText(iniPath, Encoding.UTF8);
-            }
-            string homePath = Path.Combine(settingsDir, "deskflow-home.conf");
-            if (File.Exists(homePath))
-            {
-                homeContent = File.ReadAllText(homePath, Encoding.UTF8);
-            }
-        }
-        catch
-        {
-            // Fall back cleanly if files cannot be read.
-        }
-
-        var screens = DeskflowConfigPatcher.ParseConfiguredScreens(iniContent, homeContent);
-        if (screens.Count == 0)
-        {
-            screens.Add(profile.Kvm.WindowsScreenName);
-            screens.Add(profile.Kvm.MacScreenName);
-        }
-        return screens;
-    }
-
-    private static void AtomicWriteUtf8(string filePath, string content)
-    {
-        string tempPath = filePath + ".next";
-        File.WriteAllText(tempPath, content, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-        File.Move(tempPath, filePath, overwrite: true);
-    }
-
-    private static void ScheduleHookRefresh()
-    {
-        ThreadPool.QueueUserWorkItem(_ =>
-        {
-            Thread.Sleep(600);
-            CursorBeacon.RefreshHook();
-        });
-    }
-
-    public void EnsureOptionsAndStart(LanSubnet net, DeskProfile profile, bool dualMode, Action? onResetLock)
-    {
-        lock (_lock)
-        {
-            string? exe = ResolveExecutable(profile);
-            if (string.IsNullOrEmpty(exe))
-            {
-                return;
-            }
-            string settingsDir = Path.Combine(Path.GetDirectoryName(exe)!, "settings");
-
-            try
-            {
-                bool changed = PatchIniCornersInternal(settingsDir, profile);
-                changed |= PatchHomeConfigInternal(settingsDir, profile, dualMode, throwOnMissing: false);
-                if (changed)
-                {
-                    StopInternal(exe);
-                }
-                StartCoreInternal(exe, settingsDir, net, onResetLock);
-            }
-            catch (Exception ex)
-            {
-                DiagnosticsLog.Write("Deskflow", $"EnsureOptionsAndStart warning: {ex.Message}");
-            }
-        }
-    }
-
-    public void SetLayout(LanSubnet? net, DeskProfile profile, bool dualMode, Action? onResetLock)
-    {
-        lock (_lock)
-        {
-            string? exe = ResolveExecutable(profile);
-            if (string.IsNullOrEmpty(exe))
-            {
-                return;
-            }
-            string settingsDir = Path.Combine(Path.GetDirectoryName(exe)!, "settings");
-            string homePath = Path.Combine(settingsDir, "deskflow-home.conf");
-            if (!File.Exists(homePath))
-            {
-                return;
-            }
-
-            bool changed = PatchHomeConfigInternal(settingsDir, profile, dualMode, throwOnMissing: true);
-            if (changed)
-            {
-                StopInternal(exe);
-                if (net is not null)
-                {
-                    StartCoreInternal(exe, settingsDir, net, onResetLock);
-                }
-            }
-        }
-    }
-
-    public void SetMacSwapCmd(LanSubnet? net, DeskProfile profile, bool swapCtrlCmd, Action? onResetLock)
-    {
-        lock (_lock)
-        {
-            string? exe = ResolveExecutable(profile);
-            if (string.IsNullOrEmpty(exe))
-            {
-                return;
-            }
-            string settingsDir = Path.Combine(Path.GetDirectoryName(exe)!, "settings");
-            string iniPath = Path.Combine(settingsDir, "Deskflow.conf");
-            if (!File.Exists(iniPath))
-            {
-                return;
-            }
-
-            string orig = File.ReadAllText(iniPath, Encoding.UTF8);
-            string next = DeskflowConfigPatcher.PatchMacModifierSwap(orig, profile, swapCtrlCmd);
-            if (next.Replace("\r", string.Empty) == orig.Replace("\r", string.Empty))
-            {
-                return;
-            }
-
-            AtomicWriteUtf8(iniPath, next);
-            StopInternal(exe);
-            if (net is not null)
-            {
-                StartCoreInternal(exe, settingsDir, net, onResetLock);
-            }
-        }
-    }
-
-    public void ApplyProfileUpdate(LanSubnet? net, DeskProfile profile, bool dualMode, Action? onResetLock)
-    {
-        lock (_lock)
-        {
-            string? exe = ResolveExecutable(profile);
-            if (string.IsNullOrEmpty(exe))
-            {
-                return;
-            }
-            string settingsDir = Path.Combine(Path.GetDirectoryName(exe)!, "settings");
-            try
-            {
-                bool changed = PatchIniCornersInternal(settingsDir, profile);
-                string iniPath = Path.Combine(settingsDir, "Deskflow.conf");
-                if (File.Exists(iniPath))
-                {
-                    string orig = File.ReadAllText(iniPath, Encoding.UTF8);
-                    string next = DeskflowConfigPatcher.PatchMacModifierSwap(orig, profile, profile.Kvm.SwapMacCtrlCmd);
-                    if (next.Replace("\r", string.Empty) != orig.Replace("\r", string.Empty))
-                    {
-                        AtomicWriteUtf8(iniPath, next);
-                        changed = true;
-                    }
-                }
-                changed |= PatchHomeConfigInternal(settingsDir, profile, dualMode, throwOnMissing: false);
-                if (changed)
-                {
-                    StopInternal(exe);
-                    if (net is not null)
-                    {
-                        StartCoreInternal(exe, settingsDir, net, onResetLock);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                DiagnosticsLog.Write("Deskflow", $"ApplyProfileUpdate warning: {ex.Message}");
-            }
-        }
-    }
-
-    public void EnsureRunning(LanSubnet net, DeskProfile profile, Action? onResetLock)
-    {
-        lock (_lock)
-        {
-            string? exe = ResolveExecutable(profile);
-            if (string.IsNullOrEmpty(exe))
-            {
-                return;
-            }
-            string settingsDir = Path.Combine(Path.GetDirectoryName(exe)!, "settings");
-            try
-            {
-                StartCoreInternal(exe, settingsDir, net, onResetLock);
-            }
-            catch (Exception ex)
-            {
-                DiagnosticsLog.Write("Deskflow", $"EnsureRunning warning: {ex.Message}");
-            }
-        }
-    }
-
-    public void Stop(DeskProfile profile)
-    {
-        lock (_lock)
-        {
-            StopInternal(ResolveExecutable(profile));
-        }
-    }
-
-    private static bool PatchIniCornersInternal(string settingsDir, DeskProfile profile)
-    {
-        string iniPath = Path.Combine(settingsDir, "Deskflow.conf");
-        if (!File.Exists(iniPath))
-        {
-            return false;
-        }
-        string orig = File.ReadAllText(iniPath, Encoding.UTF8);
-        if (!orig.Contains("tlsEnabled=true", StringComparison.Ordinal)
-            || !orig.Contains("checkPeerFingerprints=true", StringComparison.Ordinal))
-        {
-            return false;
-        }
-        string next = DeskflowConfigPatcher.PatchCorners(orig, profile);
-        if (next.Replace("\r", string.Empty) == orig.Replace("\r", string.Empty))
-        {
-            return false;
-        }
-        AtomicWriteUtf8(iniPath, next);
-        return true;
-    }
-
-    private static bool PatchHomeConfigInternal(string settingsDir, DeskProfile profile, bool dualMode, bool throwOnMissing)
-    {
-        string homePath = Path.Combine(settingsDir, "deskflow-home.conf");
-        if (!File.Exists(homePath))
-        {
-            if (throwOnMissing)
-            {
-                throw new FileNotFoundException("deskflow-home.conf not found.", homePath);
-            }
-            return false;
-        }
-
-        string orig = File.ReadAllText(homePath, Encoding.UTF8);
-        if (!orig.Contains("section: options", StringComparison.Ordinal))
-        {
-            if (throwOnMissing)
-            {
-                throw new InvalidDataException("deskflow-home.conf is missing 'section: options'.");
-            }
-            return false;
-        }
-
-        string next = DeskflowConfigPatcher.PatchHomeConfig(orig, profile, dualMode);
-        if (next.Replace("\r", string.Empty) == orig.Replace("\r", string.Empty))
-        {
-            return false;
-        }
-        AtomicWriteUtf8(homePath, next);
-        return true;
-    }
-
-    private void StartCoreInternal(string exePath, string settingsDir, LanSubnet net, Action? onResetLock)
-    {
-        if (_process is not null && !_process.HasExited)
-        {
-            return;
-        }
-        if (_process is not null)
-        {
-            _process.Dispose();
-            _process = null;
-        }
-
-        int currentSession = Process.GetCurrentProcess().SessionId;
-        bool alreadyRunning = Process.GetProcessesByName("deskflow-core")
-            .Any(p =>
-            {
-                try { return p.SessionId == currentSession; }
-                catch { return false; }
-                finally { p.Dispose(); }
-            });
-
-        if (alreadyRunning)
-        {
-            ScheduleHookRefresh();
-            return;
-        }
-
-        string iniPath = Path.Combine(settingsDir, "Deskflow.conf");
-        if (!File.Exists(iniPath))
-        {
-            return;
-        }
-
-        string orig = File.ReadAllText(iniPath, Encoding.UTF8);
-        string updated = DeskflowConfigPatcher.PatchInterface(orig, net.Address.ToString());
-        if (updated != orig)
-        {
-            AtomicWriteUtf8(iniPath, updated);
-        }
-
-        string workingDir = Path.GetDirectoryName(exePath) ?? AppContext.BaseDirectory;
-        _process = Process.Start(new ProcessStartInfo(exePath, "server")
-        {
-            WorkingDirectory = workingDir,
-            UseShellExecute = false,
-            CreateNoWindow = true
-        });
-        DiagnosticsLog.Write("Deskflow", $"Started deskflow-core server on {net.Address}");
-        ScheduleHookRefresh();
-        onResetLock?.Invoke();
-    }
-
-    private void StopInternal(string? exePath)
-    {
-        if (_process is not null)
-        {
-            try
-            {
-                if (!_process.HasExited)
-                {
-                    _process.Kill();
-                    _process.WaitForExit(2000);
-                }
-            }
-            catch
-            {
-                // Ignore race if process already exited.
-            }
-            _process.Dispose();
-            _process = null;
-        }
-
-        if (string.IsNullOrEmpty(exePath))
-        {
-            return;
-        }
-
-        int currentSession = Process.GetCurrentProcess().SessionId;
-        foreach (Process p in Process.GetProcessesByName("deskflow-core"))
-        {
-            try
-            {
-                if (p.SessionId == currentSession
-                    && string.Equals(p.MainModule?.FileName, exePath, StringComparison.OrdinalIgnoreCase)
-                    && !p.HasExited)
-                {
-                    p.Kill();
-                    p.WaitForExit(2000);
-                }
-            }
-            catch
-            {
-                // Ignore permission/race errors on unrelated processes.
-            }
-            finally
-            {
-                p.Dispose();
-            }
-        }
-    }
-}
 
 internal sealed class LanHost : IDisposable
 {
@@ -471,7 +40,7 @@ internal sealed class LanHost : IDisposable
     private readonly object _bindingLock = new();
     private readonly DisplayController _displayController = new();
     private readonly WasapiBridge _audioBridge = new();
-    private readonly DeskflowSupervisor _deskflow = new();
+    private readonly NativeKvmServer _kvmServer;
     private readonly AutoResetEvent _wakeSignal = new(false);
     private readonly NetworkAddressChangedEventHandler _networkChangedHandler;
 
@@ -493,6 +62,15 @@ internal sealed class LanHost : IDisposable
         _profile = initialProfile.Normalize();
         _lastLayoutStatus = _displayController.GetLayoutStatus(_profile);
         _networkChangedHandler = (_, _) => _wakeSignal.Set();
+
+        _kvmServer = new NativeKvmServer(
+            profileProvider: () => CurrentProfile,
+            isDualModeProvider: () => _lastLayoutStatus == StatusCodes.LayoutWindowsDualScreen,
+            sendRawFrame: frame => _currentSession?.SendRawFrame(frame) ?? false,
+            onToggleMode: NotifyHotkeyToggleMode,
+            onForwardBeaconToMac: NotifyCursorBeaconToMac,
+            onLockChanged: NotifyCursorLockChanged,
+            onStateChanged: NotifyStatusChanged);
     }
 
     public DeskProfile CurrentProfile
@@ -506,10 +84,9 @@ internal sealed class LanHost : IDisposable
         }
     }
 
-    public string? ResolveDeskflowLogPath() => DeskflowSupervisor.ResolveLogPath(CurrentProfile);
-
     public void Start()
     {
+        _kvmServer.Start();
         NetworkChange.NetworkAddressChanged += _networkChangedHandler;
         LoadCertificatesInternal();
         NotifyStatusChanged();
@@ -533,6 +110,7 @@ internal sealed class LanHost : IDisposable
                 {
                     _profile = refreshed;
                 }
+                _kvmServer.OnProfileUpdated(refreshed);
                 LoadCertificatesInternal();
                 _lastLayoutStatus = _displayController.GetLayoutStatus(refreshed);
                 _currentSession?.SendCapabilities();
@@ -546,12 +124,41 @@ internal sealed class LanHost : IDisposable
         });
     }
 
+    public void ForceReturnCursorToWindows(bool pulseBeacon = true)
+    {
+        _kvmServer.ForceReturnToWindows(sendRelease: true, warpToCenter: true, pulseBeacon: pulseBeacon);
+        NotifyStatusChanged();
+    }
+
+    public void ToggleClipboardSyncFromTray()
+    {
+        try
+        {
+            DeskProfile updated;
+            lock (_profileLock)
+            {
+                _profile.Kvm.ClipboardSync = !_profile.Kvm.ClipboardSync;
+                _profile.Save();
+                updated = _profile;
+            }
+            _kvmServer.OnProfileUpdated(updated);
+            DiagnosticsLog.Write("Clipboard", $"Toggled ClipboardSync={updated.Kvm.ClipboardSync} from tray.");
+            NotifyStatusChanged();
+        }
+        catch (Exception ex)
+        {
+            DiagnosticsLog.Write("Clipboard", $"ToggleClipboardSyncFromTray error: {ex.Message}");
+        }
+    }
+
     public void SwitchModeFromTray(bool dual)
     {
         ThreadPool.QueueUserWorkItem(_ =>
         {
             try
             {
+                _kvmServer.ForceReturnToWindows(sendRelease: true, warpToCenter: false, pulseBeacon: false);
+
                 DeskProfile profile = CurrentProfile;
                 ClientSession? session = _currentSession;
                 session?.StopAudio();
@@ -560,20 +167,9 @@ internal sealed class LanHost : IDisposable
                 int actual = _displayController.GetLayoutStatus(profile);
                 _lastLayoutStatus = actual;
 
-                if (actual is StatusCodes.LayoutWindowsDualScreen or StatusCodes.LayoutDaily3Screen)
-                {
-                    try
-                    {
-                        _deskflow.SetLayout(_activeBinding?.Subnet, profile, actual == StatusCodes.LayoutWindowsDualScreen, ResetLockFromDeskflow);
-                    }
-                    catch (Exception ex)
-                    {
-                        DiagnosticsLog.Write("Deskflow", $"Tray layout sync error: {ex.Message}");
-                        state = StatusCodes.ErrorDeskflowConfigFailed;
-                    }
-                }
-
                 _cursorLocked = false;
+                _kvmServer.SetCursorLocked(false);
+
                 if (session is not null)
                 {
                     session.SendStatus(StatusCodes.CursorUnlocked);
@@ -616,6 +212,24 @@ internal sealed class LanHost : IDisposable
     {
         _cursorLocked = locked;
         _currentSession?.SendStatus(locked ? StatusCodes.CursorLocked : StatusCodes.CursorUnlocked);
+        NotifyStatusChanged();
+    }
+
+    private void HandleFindCursorCommand(byte mode)
+    {
+        if (mode == 2)
+        {
+            ForceReturnCursorToWindows(pulseBeacon: true);
+            return;
+        }
+
+        if (_kvmServer.IsRemoteActive)
+        {
+            NotifyCursorBeaconToMac(center: mode == 1);
+            return;
+        }
+
+        CursorBeacon.PulseLocal(center: mode == 1);
     }
 
     public HostStatusSnapshot GetStatusSnapshot()
@@ -626,6 +240,10 @@ internal sealed class LanHost : IDisposable
         string audioSummary = string.IsNullOrWhiteSpace(audioName)
             ? (lang == "zh" ? "无默认输出" : "No output")
             : audioName;
+
+        NativeKvmStatus kvmStatus = _kvmServer.GetStatus();
+        bool clipboardSync = profile.Kvm.ClipboardSync;
+        bool cursorLocked = _cursorLocked;
 
         ClientSession? session = _currentSession;
         ActiveBinding? binding = _activeBinding;
@@ -638,6 +256,9 @@ internal sealed class LanHost : IDisposable
                 null,
                 _lastLayoutStatus,
                 audioSummary,
+                kvmStatus,
+                clipboardSync,
+                cursorLocked,
                 _pairingError ?? "Pairing required (run pair-windows.ps1)",
                 lang);
         }
@@ -650,6 +271,9 @@ internal sealed class LanHost : IDisposable
                 session.PeerIp,
                 _lastLayoutStatus,
                 audioSummary,
+                kvmStatus,
+                clipboardSync,
+                cursorLocked,
                 null,
                 lang);
         }
@@ -662,6 +286,9 @@ internal sealed class LanHost : IDisposable
                 null,
                 _lastLayoutStatus,
                 audioSummary,
+                kvmStatus,
+                clipboardSync,
+                cursorLocked,
                 null,
                 lang);
         }
@@ -672,6 +299,9 @@ internal sealed class LanHost : IDisposable
             null,
             _lastLayoutStatus,
             audioSummary,
+            kvmStatus,
+            clipboardSync,
+            cursorLocked,
             null,
             lang);
     }
@@ -684,14 +314,8 @@ internal sealed class LanHost : IDisposable
         }
         catch
         {
-            // UI event handlers must never destabilize network threads.
+            // UI event handlers must never destabilize network or KVM threads.
         }
-    }
-
-    private void ResetLockFromDeskflow()
-    {
-        _cursorLocked = false;
-        _currentSession?.SendStatus(StatusCodes.CursorUnlocked);
     }
 
     private static string? FindPairingFile(string fileName)
@@ -868,14 +492,10 @@ internal sealed class LanHost : IDisposable
                             detected,
                             profile.Network.ControlPort,
                             profile.Network.DiscoveryPort);
-                        DiagnosticsLog.Write("Network", $"Listening on {detected.Address} (TCP:{profile.Network.ControlPort}, UDP:{profile.Network.DiscoveryPort})");
-                        bool dual = _displayController.GetLayoutStatus(profile) == StatusCodes.LayoutWindowsDualScreen;
-                        _deskflow.EnsureOptionsAndStart(detected, profile, dual, ResetLockFromDeskflow);
+                        DiagnosticsLog.Write(
+                            "Network",
+                            $"Listening on {detected.Address} (TCP:{profile.Network.ControlPort}, UDP:{profile.Network.DiscoveryPort}, Native KVM v2.0)");
                         NotifyStatusChanged();
-                    }
-                    else if (_activeBinding is not null && detected is not null)
-                    {
-                        _deskflow.EnsureRunning(detected, profile, ResetLockFromDeskflow);
                     }
                 }
             }
@@ -902,15 +522,15 @@ internal sealed class LanHost : IDisposable
 
     private WindowsCapabilities CollectCapabilities()
     {
-        DeskProfile profile = CurrentProfile;
         return new WindowsCapabilities
         {
             Type = "capabilities",
-            Version = "1.0.0",
+            Version = "2.0.0",
+            KvmMode = "native",
             Displays = _displayController.EnumerateDisplays(),
             AudioEndpoints = _audioBridge.ListAudioEndpoints(),
-            DeskflowDetected = DeskflowSupervisor.IsInstalled(profile),
-            DeskflowScreens = DeskflowSupervisor.ReadConfiguredScreens(profile)
+            DeskflowDetected = false,
+            DeskflowScreens = new List<string>()
         };
     }
 
@@ -924,10 +544,8 @@ internal sealed class LanHost : IDisposable
             _profile = updatedProfile;
         }
 
-        int layoutStatus = _displayController.GetLayoutStatus(updatedProfile);
-        _lastLayoutStatus = layoutStatus;
-        bool dual = layoutStatus == StatusCodes.LayoutWindowsDualScreen;
-        _deskflow.ApplyProfileUpdate(_activeBinding?.Subnet, updatedProfile, dual, ResetLockFromDeskflow);
+        _lastLayoutStatus = _displayController.GetLayoutStatus(updatedProfile);
+        _kvmServer.OnProfileUpdated(updatedProfile);
         _wakeSignal.Set();
         NotifyStatusChanged();
     }
@@ -955,13 +573,14 @@ internal sealed class LanHost : IDisposable
         NetworkChange.NetworkAddressChanged -= _networkChangedHandler;
         _wakeSignal.Set();
 
+        _kvmServer.Dispose();
+
         lock (_bindingLock)
         {
             _activeBinding?.Dispose();
             _activeBinding = null;
         }
 
-        _deskflow.Stop(CurrentProfile);
         _wakeSignal.Dispose();
     }
 
@@ -1156,21 +775,38 @@ internal sealed class LanHost : IDisposable
             }
         }
 
+        public bool SendRawFrame(byte[] frame)
+        {
+            lock (_sendLock)
+            {
+                if (_tls is null)
+                {
+                    return false;
+                }
+                try
+                {
+                    _tls.Write(frame, 0, frame.Length);
+                    return true;
+                }
+                catch
+                {
+                    return false;
+                }
+            }
+        }
+
         public void SendCapabilities()
         {
             try
             {
                 WindowsCapabilities caps = _host.CollectCapabilities();
                 byte[] framed = WireProtocol.EncodeJsonControlFrame(caps);
-                lock (_sendLock)
+                if (SendRawFrame(framed))
                 {
-                    if (_tls is null)
-                    {
-                        return;
-                    }
-                    _tls.Write(framed, 0, framed.Length);
+                    DiagnosticsLog.Write(
+                        "Protocol",
+                        $"Sent capabilities (kvmMode={caps.KvmMode}, {caps.Displays.Count} displays, {caps.AudioEndpoints.Count} audio endpoints).");
                 }
-                DiagnosticsLog.Write("Protocol", $"Sent capabilities ({caps.Displays.Count} displays, {caps.AudioEndpoints.Count} audio endpoints).");
             }
             catch (Exception ex)
             {
@@ -1287,6 +923,9 @@ internal sealed class LanHost : IDisposable
                 SendStatus(StatusCodes.SessionReady);
                 SendStatus(layoutStatus);
                 SendStatus(_host._cursorLocked ? StatusCodes.CursorLocked : StatusCodes.CursorUnlocked);
+                SendCapabilities();
+
+                _host._kvmServer.OnSessionConnected(initialProfile.Kvm.Enabled);
 
                 try
                 {
@@ -1326,7 +965,7 @@ internal sealed class LanHost : IDisposable
 
                         case ClientCommands.FindCursor:
                             if (!WireProtocol.TryReadExact(ssl, arg1, 0, 1)) return;
-                            CursorBeacon.Request(arg1[0]);
+                            _host.HandleFindCursorCommand(arg1[0]);
                             break;
 
                         case ClientCommands.ToggleMacSwapCmd:
@@ -1335,17 +974,46 @@ internal sealed class LanHost : IDisposable
                             bool swap = arg1[0] != 0;
                             try
                             {
-                                DeskProfile profile = _host.CurrentProfile;
-                                profile.Kvm.SwapMacCtrlCmd = swap;
-                                profile.Save();
-                                _host._deskflow.SetMacSwapCmd(_host._activeBinding?.Subnet, profile, swap, _host.ResetLockFromDeskflow);
-                                _host._cursorLocked = false;
-                                SendStatus(StatusCodes.CursorUnlocked);
+                                lock (_host._profileLock)
+                                {
+                                    _host._profile.Kvm.SwapMacCtrlCmd = swap;
+                                    _host._profile.Save();
+                                }
                             }
                             catch (Exception ex)
                             {
-                                DiagnosticsLog.Write("Deskflow", $"ToggleMacSwapCmd error: {ex.Message}");
+                                DiagnosticsLog.Write("KVM", $"ToggleMacSwapCmd save warning: {ex.Message}");
                             }
+                            break;
+                        }
+
+                        case ClientCommands.ReturnToWindows:
+                        {
+                            if (!WireProtocol.TryReadReturnToWindowsPayload(ssl, out byte exitEdge, out ushort normY))
+                            {
+                                return;
+                            }
+                            _host._kvmServer.HandleReturnFromMac(exitEdge, normY);
+                            break;
+                        }
+
+                        case ClientCommands.MacClipboardText:
+                        {
+                            if (!WireProtocol.TryReadMacClipboardPayload(ssl, out uint seq, out string text))
+                            {
+                                return;
+                            }
+                            _host._kvmServer.HandleClipboardFromMac(seq, text);
+                            break;
+                        }
+
+                        case ClientCommands.SetNativeKvmEnabled:
+                        {
+                            if (!WireProtocol.TryReadSetNativeKvmEnabledPayload(ssl, out bool enabled))
+                            {
+                                return;
+                            }
+                            _host._kvmServer.SetRemoteKvmEnabled(enabled);
                             break;
                         }
 
@@ -1353,7 +1021,9 @@ internal sealed class LanHost : IDisposable
                         case ClientCommands.SwitchDualForwardAudio:
                         case ClientCommands.SwitchDaily3Screen:
                         {
+                            _host._kvmServer.ForceReturnToWindows(sendRelease: true, warpToCenter: false, pulseBeacon: false);
                             SetAudioStreaming(false);
+
                             DeskProfile profile = _host.CurrentProfile;
                             bool dual = cmd[0] != ClientCommands.SwitchDaily3Screen;
                             bool directAudio = cmd[0] == ClientCommands.SwitchDualDirectAudio;
@@ -1362,25 +1032,10 @@ internal sealed class LanHost : IDisposable
                             int actual = _host._displayController.GetLayoutStatus(profile);
                             _host._lastLayoutStatus = actual;
 
-                            try
-                            {
-                                if (actual is StatusCodes.LayoutWindowsDualScreen or StatusCodes.LayoutDaily3Screen)
-                                {
-                                    _host._deskflow.SetLayout(
-                                        _host._activeBinding?.Subnet,
-                                        profile,
-                                        actual == StatusCodes.LayoutWindowsDualScreen,
-                                        _host.ResetLockFromDeskflow);
-                                }
-                            }
-                            catch (Exception ex)
-                            {
-                                DiagnosticsLog.Write("Deskflow", $"SetLayout error: {ex.Message}");
-                                state = StatusCodes.ErrorDeskflowConfigFailed;
-                            }
-
                             _host._cursorLocked = false;
+                            _host._kvmServer.SetCursorLocked(false);
                             SendStatus(StatusCodes.CursorUnlocked);
+
                             int completionCode = state == StatusCodes.LayoutDaily3Screen
                                 ? StatusCodes.ModeSwitchDailyCompleted
                                 : (state == StatusCodes.LayoutWindowsDualScreen ? StatusCodes.ModeSwitchDualCompleted : state);
@@ -1469,6 +1124,9 @@ internal sealed class LanHost : IDisposable
             }
             finally
             {
+                // Immediately restore local Windows cursor and release remote KVM state on disconnect.
+                _host._kvmServer.OnSessionDisconnected();
+
                 if (_host._currentSession == this)
                 {
                     _host._currentSession = null;

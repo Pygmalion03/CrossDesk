@@ -87,13 +87,36 @@ final class Controller: ObservableObject {
                 profile.kvm.swapMacCtrlCmd = swapMacCmd
                 persistProfileIfNeeded()
             }
+            kvm.updateConfig(kvm: profile.kvm, sharedMonitor: profile.displays.sharedMonitor)
             if !isDemo && native.ready {
                 native.sendCommand(.swapMacCtrlCmd(swapMacCmd))
             }
         }
     }
+    @Published var clipboardSync: Bool = true {
+        didSet {
+            if !suppressPersistence {
+                profile.kvm.clipboardSync = clipboardSync
+                persistProfileIfNeeded()
+            }
+            kvm.updateConfig(kvm: profile.kvm, sharedMonitor: profile.displays.sharedMonitor)
+            if !isDemo && !suppressPersistence && native.ready {
+                native.sendCommand(.pushProfile(profile))
+            }
+        }
+    }
+    @Published var naturalScroll: Bool = false {
+        didSet {
+            if !suppressPersistence {
+                profile.kvm.naturalScroll = naturalScroll
+                persistProfileIfNeeded()
+            }
+            kvm.updateConfig(kvm: profile.kvm, sharedMonitor: profile.displays.sharedMonitor)
+        }
+    }
 
     @Published var cursorLocked: Bool = false
+    @Published var kvmRemoteActive: Bool = false
     @Published var axTrusted: Bool = false
     @Published var masterVolume: Double = 50
     @Published var masterMuted: Bool = false
@@ -121,6 +144,7 @@ final class Controller: ObservableObject {
     let meterModel = MeterModel()
     let macVol = MacVolumeBridge()
     let native = NativeLink()
+    let kvm: KvmClient
 
     var l10n: L10n {
         L10n(language: profile.appLanguage)
@@ -187,7 +211,6 @@ final class Controller: ObservableObject {
     private var macDB: Double = -15.875
     private var winMuted: Bool = false
     private var suppressMacUntil: TimeInterval = 0
-    private var keysProc: Process?
     private var axPoll: Timer?
     private var fastPoll: Timer?
     private var fastUntil: TimeInterval = 0
@@ -200,31 +223,37 @@ final class Controller: ObservableObject {
     private var suspended = false
     private var terminating = false
     private var panelVisible = false
-    private var checking = false
     private var discovering = false
     private var interfaces: [LocalLAN] = []
-    private var configuredHost: String?
     private var discoveryID = 0
     private var lastFindHotkeyAt: TimeInterval = 0
+    private var lastSentKvmEnabled: Bool?
     private var demoPhase: Double = 0
 
     init(demo: Bool = false) {
         self.isDemo = demo
+        let initialProfile: DeskProfile
         if demo {
-            let demoProf = DeskProfile.demoProfile(language: .en)
-            self.profile = demoProf
+            initialProfile = DeskProfile.demoProfile(language: .en)
+            self.profile = initialProfile
             self.capabilities = WindowsCapabilities.demoCapabilities()
             self.detectedMacDisplays = DisplayManager.demoDisplays()
             self.detectedMacAudioOutputs = AudioEngine.demoAudioOutputs()
             self.pairingStatus = PairingStatus.demo()
         } else {
-            let loaded = DeskProfileStore.loadOrDefault()
-            self.profile = loaded
+            initialProfile = DeskProfileStore.loadOrDefault()
+            self.profile = initialProfile
             self.capabilities = nil
             self.detectedMacDisplays = []
             self.detectedMacAudioOutputs = []
             self.pairingStatus = native.inspectPairingStatus()
         }
+
+        self.kvm = KvmClient(
+            kvmConfig: initialProfile.kvm,
+            sharedMonitorConfig: initialProfile.displays.sharedMonitor,
+            demo: demo
+        )
 
         // Sync published controls from loaded profile before enabling persistence.
         self.mode = profile.audio.defaultDailyRoute
@@ -233,7 +262,10 @@ final class Controller: ObservableObject {
         self.pan = profile.audio.stereoPan
         self.buffer = profile.audio.bufferMs
         self.syncVolume = profile.audio.syncMasterVolume
+        self.wantKeys = profile.kvm.enabled
         self.swapMacCmd = profile.kvm.swapMacCtrlCmd
+        self.clipboardSync = profile.kvm.clipboardSync
+        self.naturalScroll = profile.kvm.naturalScroll
 
         let loc = L10n(language: profile.appLanguage)
         if demo {
@@ -257,7 +289,7 @@ final class Controller: ObservableObject {
         } else {
             self.axTrusted = AXIsProcessTrusted()
             self.label = loc.statusWaitingWindows
-            self.link = loc.statusChecking
+            self.link = wantKeys ? loc.statusWaitingWindows : loc.statusPaused
             self.layout = loc.layoutChecking
         }
 
@@ -275,6 +307,9 @@ final class Controller: ObservableObject {
         connected = true
         running = true
         axTrusted = true
+        wantKeys = true
+        clipboardSync = true
+        naturalScroll = false
         masterVolume = 64
         masterMuted = false
         syncVolume = true
@@ -315,10 +350,13 @@ final class Controller: ObservableObject {
             layout = dual
                 ? loc.layoutDualSummary(shared: sharedDisplayLabel, ddcInput: winDDCShortLabel)
                 : loc.layoutDailySummary(shared: sharedDisplayLabel, ddcInput: macDDCShortLabel)
-        } else if paired && layoutError.isEmpty {
-            layout = dual
-                ? loc.layoutDualSummary(shared: sharedDisplayLabel, ddcInput: winDDCShortLabel)
-                : loc.layoutDailySummary(shared: sharedDisplayLabel, ddcInput: macDDCShortLabel)
+        } else {
+            if paired && layoutError.isEmpty {
+                layout = dual
+                    ? loc.layoutDualSummary(shared: sharedDisplayLabel, ddcInput: winDDCShortLabel)
+                    : loc.layoutDailySummary(shared: sharedDisplayLabel, ddcInput: macDDCShortLabel)
+            }
+            syncNativeKvmState(sendToPeer: false)
         }
     }
 
@@ -353,14 +391,20 @@ final class Controller: ObservableObject {
         pan = updated.audio.stereoPan
         buffer = updated.audio.bufferMs
         syncVolume = updated.audio.syncMasterVolume
+        wantKeys = updated.kvm.enabled
         swapMacCmd = updated.kvm.swapMacCtrlCmd
+        clipboardSync = updated.kvm.clipboardSync
+        naturalScroll = updated.kvm.naturalScroll
         suppressPersistence = false
+
+        kvm.updateConfig(kvm: profile.kvm, sharedMonitor: profile.displays.sharedMonitor)
 
         if !isDemo {
             try? DeskProfileStore.save(profile)
             if pushToWindows && native.ready {
                 native.sendCommand(.pushProfile(profile))
             }
+            syncNativeKvmState(sendToPeer: true)
             updateAudioMix()
             syncAudio()
         } else {
@@ -397,6 +441,8 @@ final class Controller: ObservableObject {
         )
     }
 
+    // MARK: - Accessibility & Relaunch
+
     func requestAccessibility() {
         guard !isDemo else { return }
         let opts = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
@@ -407,7 +453,20 @@ final class Controller: ObservableObject {
             NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
             startAxWatch()
         } else if ok {
-            takeOverHeadlessKeys()
+            syncNativeKvmState(sendToPeer: true)
+        }
+    }
+
+    /// Relaunches a fresh instance of CrossDesk.app so macOS TCC Accessibility grants apply cleanly.
+    func relaunchApp() {
+        guard !isDemo else { return }
+        let bundleURL = Bundle.main.bundleURL
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+        proc.arguments = ["-n", bundleURL.path, "--args", "--panel"]
+        try? proc.run()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+            NSApp.terminate(nil)
         }
     }
 
@@ -421,62 +480,63 @@ final class Controller: ObservableObject {
             if ok {
                 t.invalidate()
                 self.axPoll = nil
-                self.takeOverHeadlessKeys()
+                self.syncNativeKvmState(sendToPeer: true)
             }
         }
     }
 
-    private func takeOverHeadlessKeys() {
-        guard !isDemo, wantKeys, !suspended, !terminating else { return }
-        killDeskflowGUI()
-        if keysProc == nil || !(keysProc?.isRunning ?? false) {
-            stopKeys()
-            checkLink()
-        }
-    }
+    // MARK: - Native KVM Lifecycle
 
-    private func killProcessNamed(_ name: String) {
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/usr/bin/pkill")
-        p.arguments = ["-x", name]
-        p.standardOutput = FileHandle.nullDevice
-        p.standardError = FileHandle.nullDevice
-        try? p.run()
-        p.waitUntilExit()
-    }
+    func syncNativeKvmState(sendToPeer: Bool = true) {
+        guard !isDemo, !suspended, !terminating else { return }
+        let trusted = AXIsProcessTrusted()
+        let trustChanged = (trusted != axTrusted)
+        if trustChanged { axTrusted = trusted }
 
-    private func killDeskflowGUI() {
-        let apps = NSRunningApplication.runningApplications(withBundleIdentifier: "org.deskflow.deskflow")
-        for app in apps where app.executableURL?.path == "/Applications/Deskflow.app/Contents/MacOS/Deskflow" {
-            if !app.isTerminated && app.processIdentifier > 0 {
-                kill(app.processIdentifier, SIGTERM)
+        kvm.updateConfig(kvm: profile.kvm, sharedMonitor: profile.displays.sharedMonitor)
+
+        if !wantKeys {
+            kvm.resetRemoteInput()
+            kvm.setSessionConnected(native.ready)
+            link = l10n.statusPaused
+            if native.ready && (sendToPeer || lastSentKvmEnabled != false) {
+                lastSentKvmEnabled = false
+                native.sendCommand(.setNativeKvmEnabled(false))
             }
+            return
         }
-        killProcessNamed("Deskflow")
+
+        guard native.ready else {
+            kvm.setSessionConnected(false)
+            if !trusted { startAxWatch() }
+            return
+        }
+
+        kvm.setSessionConnected(true)
+        if trusted {
+            link = l10n.statusConnected
+            if sendToPeer || trustChanged || lastSentKvmEnabled != true {
+                lastSentKvmEnabled = true
+                native.sendCommand(.setNativeKvmEnabled(true))
+            }
+        } else {
+            kvm.resetRemoteInput()
+            link = l10n.statusNeedsAccessibility
+            if sendToPeer || trustChanged || lastSentKvmEnabled != false {
+                lastSentKvmEnabled = false
+                native.sendCommand(.setNativeKvmEnabled(false))
+            }
+            startAxWatch()
+        }
     }
 
-    private func launchHeadlessCore() {
-        killDeskflowGUI()
-        let corePath = profile.kvm.deskflowCorePathMac
-        guard FileManager.default.isExecutableFile(atPath: corePath) else { return }
-        if let p = keysProc, p.isRunning { return }
-        killProcessNamed("deskflow-core")
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: corePath)
-        p.arguments = ["client", "--new-instance"]
-        p.standardOutput = FileHandle.nullDevice
-        p.standardError = FileHandle.nullDevice
-        p.terminationHandler = { [weak self] proc in
-            DispatchQueue.main.async {
-                guard let self = self, self.keysProc === proc else { return }
-                self.keysProc = nil
-            }
-        }
-        do {
-            try p.run()
-            keysProc = p
-        } catch {}
+    private func handleKvmEvent(_ event: KvmEvent) {
+        guard !terminating && !suspended else { return }
+        let allowInput = wantKeys && axTrusted && !busy
+        kvm.handle(event, allowInput: allowInput)
     }
+
+    // MARK: - Cursor Radar & Volume
 
     func triggerFindHotkey() {
         let now = ProcessInfo.processInfo.systemUptime
@@ -559,6 +619,8 @@ final class Controller: ObservableObject {
         }
     }
 
+    // MARK: - Display Mode Switching
+
     func layoutStatus(_ event: Int) {
         dual = (event == -11)
         let extended = DisplayManager.isSharedExtended(config: profile.displays.sharedMonitor)
@@ -598,6 +660,7 @@ final class Controller: ObservableObject {
         let task = switching
         layoutError = ""
         layout = toDual ? l10n.switchingToDual : l10n.switchingToDaily
+        kvm.resetRemoteInput()
         if !toDual && !wantSound { wantSound = true }
         if wantSound { stopAudio(l10n.statusSwitchingAudio) }
 
@@ -626,7 +689,6 @@ final class Controller: ObservableObject {
         switching += 1
         layoutError = error
         if !error.isEmpty { layout = error }
-        if wantKeys { link = l10n.statusSwitchingCheck }
         reconcile()
     }
 
@@ -653,6 +715,8 @@ final class Controller: ObservableObject {
         mode = index
     }
 
+    // MARK: - Startup & Reconciliation
+
     func begin() {
         refreshLocalHardware()
         guard !isDemo else { return }
@@ -663,7 +727,7 @@ final class Controller: ObservableObject {
         }
         signal(SIGPIPE, SIG_IGN)
         axTrusted = AXIsProcessTrusted()
-        if axTrusted { killDeskflowGUI() } else { startAxWatch() }
+        if !axTrusted { startAxWatch() }
 
         let st = macVol.current()
         macDB = st.db
@@ -675,11 +739,22 @@ final class Controller: ObservableObject {
         }
         macVol.start()
 
+        kvm.updateConfig(kvm: profile.kvm, sharedMonitor: profile.displays.sharedMonitor)
+        kvm.onSendCommand = { [weak self] cmd in
+            self?.native.sendCommand(cmd)
+        }
+        kvm.onRemoteActiveChanged = { [weak self] active in
+            self?.kvmRemoteActive = active
+        }
+
         native.onControlCode = { [weak self] event in
             self?.handleProtocolCode(event)
         }
         native.onJSONControl = { [weak self] data in
             self?.handleJSONControl(data)
+        }
+        native.onKvmEvent = { [weak self] event in
+            self?.handleKvmEvent(event)
         }
 
         updateAudioMix()
@@ -708,7 +783,7 @@ final class Controller: ObservableObject {
             let done = self.terminating
                 || self.suspended
                 || ProcessInfo.processInfo.systemUptime > self.fastUntil
-                || (self.paired && (!self.wantKeys || self.link == self.l10n.statusConnected))
+                || self.paired
             if done {
                 timer.invalidate()
                 if self.fastPoll === timer { self.fastPoll = nil }
@@ -802,6 +877,9 @@ final class Controller: ObservableObject {
 
     func toggleKeys() {
         wantKeys.toggle()
+        profile.kvm.enabled = wantKeys
+        persistProfileIfNeeded()
+
         if isDemo {
             link = wantKeys ? l10n.statusConnected : l10n.statusPaused
             return
@@ -809,20 +887,13 @@ final class Controller: ObservableObject {
         if wantKeys {
             reconcile()
         } else {
-            stopKeys()
+            kvm.resetRemoteInput()
+            if native.ready {
+                native.sendCommand(.setNativeKvmEnabled(false))
+            }
             link = l10n.statusPaused
             if !wantSound { resetNetwork() }
         }
-    }
-
-    func stopKeys() {
-        guard !isDemo else { return }
-        if let p = keysProc {
-            if p.isRunning { p.terminate() }
-            keysProc = nil
-        }
-        killDeskflowGUI()
-        killProcessNamed("deskflow-core")
     }
 
     func toggleAudio() {
@@ -854,7 +925,8 @@ final class Controller: ObservableObject {
         cursorLocked = false
         discoveryID += 1
         discovering = false
-        configuredHost = nil
+        lastSentKvmEnabled = nil
+        kvm.resetSession()
         native.close()
     }
 
@@ -865,7 +937,6 @@ final class Controller: ObservableObject {
 
         let active = LocalLAN.active(preferWiredLan: profile.network.preferWiredLan)
         if active != interfaces {
-            if !interfaces.isEmpty && wantKeys { stopKeys() }
             resetNetwork()
             if wantSound { stopAudio(l10n.statusSearchingLAN, signal: false) }
             interfaces = active
@@ -879,7 +950,7 @@ final class Controller: ObservableObject {
         if native.verifiedHost != nil {
             if busy { return }
             native.sendCommand(.ping)
-            checkLink()
+            syncNativeKvmState(sendToPeer: false)
             if wantSound { syncAudio() }
             return
         }
@@ -905,89 +976,6 @@ final class Controller: ObservableObject {
                 } catch {
                     if self.wantKeys { self.link = self.l10n.statusCheckPairingCerts }
                     if self.wantSound { self.label = self.l10n.statusCheckPairingCerts }
-                }
-            }
-        }
-    }
-
-    func checkLink() {
-        guard !isDemo, !checking, wantKeys, !suspended, !terminating, let host = native.verifiedHost else { return }
-        if configuredHost != host {
-            do {
-                let confURL = DeskflowConfigPatcher.resolveConfigURL(customPath: profile.kvm.deskflowConfigPathMac)
-                try DeskflowConfigPatcher.update(host: host, in: confURL) { self.stopKeys() }
-                configuredHost = host
-            } catch {
-                link = l10n.statusCheckDeskflowConfig
-                return
-            }
-        }
-
-        let trusted = AXIsProcessTrusted()
-        axTrusted = trusted
-        if trusted {
-            let guiRunning = NSRunningApplication.runningApplications(withBundleIdentifier: "org.deskflow.deskflow")
-                .contains { $0.executableURL?.path == "/Applications/Deskflow.app/Contents/MacOS/Deskflow" && !$0.isTerminated }
-            if guiRunning {
-                stopKeys()
-                launchHeadlessCore()
-            }
-        }
-
-        checking = true
-        let deskflowPort = profile.network.deskflowPort
-        DispatchQueue.global(qos: .utility).async { [weak self] in
-            let p = Process()
-            p.executableURL = URL(fileURLWithPath: "/usr/sbin/lsof")
-            p.arguments = ["-a", "-nP", "-c", "deskflow", "-iTCP@\(host):\(deskflowPort)", "-sTCP:ESTABLISHED", "-t"]
-            p.standardOutput = FileHandle.nullDevice
-            p.standardError = FileHandle.nullDevice
-            var up = false
-            do {
-                try p.run()
-                p.waitUntilExit()
-                up = (p.terminationStatus == 0)
-            } catch {}
-            let online = up
-            DispatchQueue.main.async {
-                guard let self = self else { return }
-                self.checking = false
-                guard self.wantKeys, !self.suspended, !self.terminating, self.native.verifiedHost == host else { return }
-                if online {
-                    self.link = self.l10n.statusConnected
-                    return
-                }
-                let retry = self.link != self.l10n.statusConnecting
-                self.link = self.l10n.statusConnecting
-                if AXIsProcessTrusted() {
-                    if let p = self.keysProc, p.isRunning { p.terminate(); self.keysProc = nil }
-                    self.launchHeadlessCore()
-                } else {
-                    let hasCore: Bool = {
-                        let proc = Process()
-                        proc.executableURL = URL(fileURLWithPath: "/usr/bin/pgrep")
-                        proc.arguments = ["-x", "deskflow-core"]
-                        proc.standardOutput = FileHandle.nullDevice
-                        proc.standardError = FileHandle.nullDevice
-                        guard (try? proc.run()) != nil else { return false }
-                        proc.waitUntilExit()
-                        return proc.terminationStatus == 0
-                    }()
-                    if !hasCore {
-                        self.killDeskflowGUI()
-                        let launch = NSWorkspace.OpenConfiguration()
-                        launch.activates = false
-                        launch.hides = true
-                        NSWorkspace.shared.openApplication(
-                            at: URL(fileURLWithPath: "/Applications/Deskflow.app"),
-                            configuration: launch
-                        )
-                    }
-                }
-                if retry {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
-                        self?.checkLink()
-                    }
                 }
             }
         }
@@ -1027,6 +1015,9 @@ final class Controller: ObservableObject {
             CursorBeacon.shared.show(centerScreen: false)
         case -25:
             CursorBeacon.shared.show(centerScreen: true)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+                self?.kvm.resyncCursorFromSystem()
+            }
         case -26:
             cursorLocked = true
         case -27:
@@ -1040,6 +1031,7 @@ final class Controller: ObservableObject {
             if initial {
                 native.sendCommand(.swapMacCtrlCmd(swapMacCmd))
                 native.sendCommand(.requestCapabilities)
+                syncNativeKvmState(sendToPeer: true)
                 syncAudio()
             }
         case -20, -21:
@@ -1060,11 +1052,11 @@ final class Controller: ObservableObject {
         case -15:
             finishSwitch(l10n.errWinAudioRoute)
         case -16:
-            finishSwitch(l10n.errDeskflowLayout)
+            finishSwitch(l10n.errKvmSync)
         case -22:
             syncAudio()
         case -3:
-            checkLink()
+            syncNativeKvmState(sendToPeer: true)
             native.sendCommand(.requestCapabilities)
         case -4:
             paired = false
@@ -1074,6 +1066,8 @@ final class Controller: ObservableObject {
             winHeadphones = false
             winMuted = false
             cursorLocked = false
+            lastSentKvmEnabled = nil
+            kvm.resetSession()
             if wantSound { stopAudio(l10n.statusSearchingLAN, signal: false) }
             if wantKeys { link = l10n.statusSearchingLAN }
             startFastReconnect()
@@ -1178,9 +1172,9 @@ final class Controller: ObservableObject {
         displayPoll?.invalidate()
         guard !isDemo else { return }
         macVol.stop()
+        kvm.resetSession()
         resetNetwork()
         stopAudio(l10n.statusExited, signal: false)
-        stopKeys()
     }
 
     func playStereoTest() {

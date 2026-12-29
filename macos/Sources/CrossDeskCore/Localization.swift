@@ -1,6 +1,6 @@
 import Foundation
 
-/// Bilingual English / Simplified Chinese localization catalog for CrossDesk.
+/// Bilingual English / Simplified Chinese localization catalog for CrossDesk v2.0.
 public struct L10n: Equatable, Sendable {
     public let isChinese: Bool
 
@@ -26,7 +26,7 @@ public struct L10n: Equatable, Sendable {
     public var windowTitle: String { isChinese ? "CrossDesk 跨屏桌面联动" : "CrossDesk" }
     public var menuBarTitle: String { "CrossDesk" }
     public var menuBarTooltip: String {
-        isChinese ? "CrossDesk · 多屏切换、统一音量与跨屏键鼠" : "CrossDesk · Multi-host displays, unified volume, and KVM"
+        isChinese ? "CrossDesk · 多屏切换、统一音量与内置跨屏键鼠" : "CrossDesk · Multi-host displays, unified volume, and built-in KVM"
     }
     public var languageBadge: String { isChinese ? "EN" : "中文" }
     public var demoBadge: String { isChinese ? "演示模式" : "Demo" }
@@ -34,16 +34,18 @@ public struct L10n: Equatable, Sendable {
 
     // MARK: - Accessibility Banner
     public var axTitle: String {
-        isChinese ? "开启「辅助功能」即可无弹窗托管 Deskflow" : "Enable Accessibility for headless Deskflow hosting"
+        isChinese ? "开启「辅助功能」即可启用内置跨屏键鼠" : "Enable Accessibility for Built-in KVM"
     }
     public var axBody: String {
         isChinese
-            ? "点击右侧按钮后，将 Finder 中高亮的 CrossDesk 拖入辅助功能列表并打开开关，即可彻底告别 Deskflow 窗口。"
-            : "Click Open Settings, drag the highlighted CrossDesk app into Accessibility, and enable it to run deskflow-core silently."
+            ? "点击右侧按钮后，将 Finder 中高亮的 CrossDesk 拖入辅助功能列表并打开开关。若系统未立即生效，点击「重启」即可。"
+            : "Click Open Settings & Reveal, drag the highlighted CrossDesk app into Accessibility and turn it on. Click Restart if macOS requires a relaunch."
     }
-    public var axButton: String { isChinese ? "打开设置并定位" : "Open Settings" }
+    public var axButton: String { isChinese ? "打开设置并定位" : "Open Settings & Reveal" }
+    public var restartAppButton: String { isChinese ? "重启 CrossDesk" : "Restart CrossDesk" }
+    public var restartShortButton: String { isChinese ? "重启" : "Restart" }
     public var menuGrantAx: String {
-        isChinese ? "开启辅助功能以关闭 Deskflow 弹窗…" : "Enable Accessibility for headless KVM…"
+        isChinese ? "开启辅助功能以启用内置跨屏键鼠…" : "Enable Accessibility for Built-in KVM…"
     }
 
     // MARK: - Topology & Desktop Modes
@@ -54,7 +56,7 @@ public struct L10n: Equatable, Sendable {
     public var winTag: String { "Windows" }
     public var primaryBadge: String { isChinese ? "主屏" : "Primary" }
     public var sharedBadge: String { isChinese ? "共享屏" : "Shared" }
-    public var kvmBridgeLabel: String { isChinese ? "键鼠穿屏" : "KVM Link" }
+    public var kvmBridgeLabel: String { isChinese ? "键鼠穿屏" : "Built-in KVM" }
     public var dualLinkLabel: String { isChinese ? "扩展双屏" : "Extended" }
 
     public func dailyModeSubtitle(shared: String, ddcInput: String) -> String {
@@ -150,30 +152,46 @@ public struct L10n: Equatable, Sendable {
             : "Windows audio playing on \(speaker)"
     }
 
-    // MARK: - KVM & Cursor Radar
-    public var kvmHeading: String { isChinese ? "跨屏键鼠与光标雷达" : "KVM & Cursor Radar" }
+    // MARK: - Built-in KVM, Clipboard & Cursor Radar
+    public var kvmHeading: String { isChinese ? "内置跨屏键鼠与剪贴板" : "Built-in KVM & Clipboard" }
     public var findCursorButton: String { isChinese ? "找指针" : "Find Cursor" }
     public var centerPrimaryButton: String { isChinese ? "居中回主屏" : "Center Primary" }
-    public var disconnectKeys: String { isChinese ? "断开键鼠" : "Pause KVM" }
-    public var connectKeys: String { isChinese ? "连接键鼠" : "Connect KVM" }
+    public var disconnectKeys: String { isChinese ? "暂停键鼠" : "Pause KVM" }
+    public var connectKeys: String { isChinese ? "恢复键鼠" : "Resume KVM" }
+    public var clipboardSyncLabel: String { isChinese ? "剪贴板同步" : "Clipboard Sync" }
+    public var clipboardSyncFullLabel: String {
+        isChinese ? "双机剪贴板双向同步" : "Bidirectional Clipboard Sync"
+    }
+    public var enableBuiltinKvmLabel: String {
+        isChinese ? "启用内置原生跨屏键鼠" : "Enable Built-in KVM"
+    }
+    public var naturalScrollLabel: String {
+        isChinese ? "自然滚动方向" : "Natural Scrolling"
+    }
+    public var mouseSensitivityLabel: String {
+        isChinese ? "鼠标移动速度" : "Mouse Speed"
+    }
     public var swapCtrlCmdLabel: String {
         isChinese ? "Mac 屏交换 Ctrl 与 Command 键" : "Swap Ctrl and Command on Mac"
+    }
+    public var swapCtrlCmdShortLabel: String {
+        isChinese ? "交换 Ctrl/Cmd" : "Swap Ctrl/Cmd"
     }
     public var cursorLockedBanner: String {
         isChinese ? "光标已锁定在当前屏幕 · 按 Ctrl+Alt+F10 解锁" : "Cursor locked to current screen · Press Ctrl+Alt+F10 to unlock"
     }
     public var shortcutLegend: String {
         isChinese
-            ? "Ctrl+Alt+F 找指针（连按居中） · Ctrl+Alt+M 切桌面 · Ctrl+Alt+F10 锁屏"
-            : "Ctrl+Alt+F Find (x2 Center) · Ctrl+Alt+M Switch · Ctrl+Alt+F10 Lock"
+            ? "Ctrl+Alt+F 找指针 · Ctrl+Alt+M 切桌面 · Ctrl+Alt+Home 回 Win · Ctrl+Alt+F10 锁屏"
+            : "Ctrl+Alt+F Find · Ctrl+Alt+M Switch · Ctrl+Alt+Home Back to Win · Ctrl+Alt+F10 Lock"
     }
 
     // MARK: - Footer
     public var launchAtLogin: String { isChinese ? "登录时启动" : "Launch at login" }
     public var hideButton: String { isChinese ? "收起" : "Hide" }
     public var quitButton: String { isChinese ? "退出" : "Quit" }
-    public var footerHeadlessActive: String {
-        isChinese ? "已静默托管 deskflow-core，收起后在菜单栏低功耗运行。" : "Hosting deskflow-core headlessly in the menu bar."
+    public var footerNativeActive: String {
+        isChinese ? "内置跨屏键鼠与剪贴板已通过 mTLS 就绪，收起后在菜单栏低功耗运行。" : "Built-in KVM and clipboard active over mTLS. Runs quietly in the menu bar when closed."
     }
     public var footerStandardNote: String {
         isChinese ? "收起后在菜单栏继续运行。切换输入源时共享屏可能短暂黑屏。" : "Runs in the menu bar when closed. Display input switching may briefly blank."
@@ -186,6 +204,8 @@ public struct L10n: Equatable, Sendable {
     public var statusWaitingWindows: String { isChinese ? "等待 Windows" : "Waiting for Windows" }
     public var statusChecking: String { isChinese ? "检查中" : "Checking" }
     public var statusConnected: String { isChinese ? "已连接" : "Connected" }
+    public var statusKvmReady: String { isChinese ? "已就绪" : "Ready" }
+    public var statusNeedsAccessibility: String { isChinese ? "需要辅助功能权限" : "Needs Accessibility" }
     public var statusConnecting: String { isChinese ? "连接中" : "Connecting" }
     public var statusSearchingLAN: String { isChinese ? "正在查找 Windows" : "Searching LAN" }
     public var statusWaitingLAN: String { isChinese ? "等待局域网" : "Waiting for LAN" }
@@ -196,7 +216,6 @@ public struct L10n: Equatable, Sendable {
     public var statusSleeping: String { isChinese ? "休眠中" : "Sleeping" }
     public var statusExited: String { isChinese ? "已退出" : "Stopped" }
     public var statusCheckPairingCerts: String { isChinese ? "请检查配对证书" : "Check pairing certificates" }
-    public var statusCheckDeskflowConfig: String { isChinese ? "请检查 Deskflow 配置" : "Check Deskflow config" }
     public var statusWinHeadphonesAudio: String {
         isChinese ? "Windows 正在使用耳机或其他输出" : "Windows audio on headphones or other output"
     }
@@ -221,8 +240,8 @@ public struct L10n: Equatable, Sendable {
     public var errWinAudioRoute: String {
         isChinese ? "Windows 默认音频切换失败" : "Windows default audio routing failed"
     }
-    public var errDeskflowLayout: String {
-        isChinese ? "Deskflow 布局更新失败" : "Deskflow configuration update failed"
+    public var errKvmSync: String {
+        isChinese ? "内置键鼠拓扑同步失败" : "Built-in KVM topology sync failed"
     }
     public var errMacMainNotBuiltIn: String {
         isChinese ? "请先在 macOS 系统设置中将内置屏幕设为主显示器" : "Set the Mac built-in screen as the main display in System Settings"
@@ -305,8 +324,8 @@ public struct L10n: Equatable, Sendable {
     public var noneSelected: String { isChinese ? "自动 / 手动填写" : "Auto / Manual" }
     public func edgeOverlapHint(percent: Int, macH: Int, sharedH: Int) -> String {
         isChinese
-            ? "Deskflow 垂直边界比例：\(percent)%（Mac \(macH)pt / 共享屏 \(sharedH)pt）"
-            : "Deskflow edge overlap: \(percent)% (Mac \(macH)pt / Shared \(sharedH)pt)"
+            ? "物理分屏边界比例：\(percent)%（Mac \(macH)pt / 共享屏 \(sharedH)pt）"
+            : "Per-display edge scale: \(percent)% (Mac \(macH)pt / Shared \(sharedH)pt)"
     }
 
     public var sectionMacAudio: String { isChinese ? "Mac 输出扬声器" : "macOS Output Speakers" }
@@ -317,17 +336,12 @@ public struct L10n: Equatable, Sendable {
     public var fieldWinDirectEndpoint: String { isChinese ? "双屏直出端点" : "Dual-Mode Direct Endpoint" }
     public var fieldDefaultDailyRoute: String { isChinese ? "日常模式默认路由" : "Default Daily Route" }
 
-    public var sectionDeskflowIdentity: String { isChinese ? "Deskflow 节点与切换边界" : "Deskflow Screens & Edges" }
-    public var fieldWinScreenName: String { isChinese ? "Windows 屏幕名" : "Windows Screen Name" }
-    public var fieldMacScreenName: String { isChinese ? "Mac 屏幕名" : "Mac Screen Name" }
-    public var fieldSwitchDelay: String { isChinese ? "穿屏延迟 (ms)" : "Switch Delay (ms)" }
+    public var sectionNativeKvm: String { isChinese ? "内置原生键鼠与剪贴板" : "Built-in Native KVM & Clipboard" }
+    public var fieldSwitchDelay: String { isChinese ? "穿屏延迟 (ms)" : "Edge Switch Delay (ms)" }
     public var fieldCornerSize: String { isChinese ? "四角防误触 (px)" : "Corner Guard (px)" }
-    public var fieldDeskflowCorePath: String { isChinese ? "deskflow-core 路径" : "deskflow-core Path" }
-    public var fieldDeskflowConfigPath: String { isChinese ? "Deskflow.conf 路径（留空默认）" : "Deskflow.conf Path (Optional)" }
-    public var sectionNetworkPorts: String { isChinese ? "局域网端口" : "LAN Ports" }
-    public var fieldControlPort: String { isChinese ? "mTLS 控制与音频端口" : "mTLS Control & Audio Port" }
-    public var fieldDiscoveryPort: String { isChinese ? "UDP 发现端口" : "UDP Discovery Port" }
-    public var fieldDeskflowPort: String { isChinese ? "Deskflow 端口" : "Deskflow Port" }
+    public var sectionNetworkPorts: String { isChinese ? "单通道局域网端口" : "Single-Channel LAN Ports" }
+    public var fieldControlPort: String { isChinese ? "mTLS 控制、键鼠与音频端口" : "mTLS Control, KVM & Audio" }
+    public var fieldDiscoveryPort: String { isChinese ? "UDP 局域网发现端口" : "UDP Discovery Port" }
     public var fieldPreferWired: String { isChinese ? "优先使用有线局域网" : "Prefer wired Ethernet LAN" }
 
     public var sectionPairingStatus: String { isChinese ? "双向 TLS 1.2 证书配对" : "Mutual TLS 1.2 Pairing" }

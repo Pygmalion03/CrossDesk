@@ -205,8 +205,14 @@ public static class DeskflowConfigPatcher
             ["switchCornerSize"] = cornerSize.ToString()
         };
 
-        string winSection = $"[computer_{profile.Kvm.WindowsScreenName.Trim()}]";
-        string macSection = $"[computer_{profile.Kvm.MacScreenName.Trim()}]";
+        string winName = string.IsNullOrWhiteSpace(profile.Kvm.WindowsScreenName)
+            ? "WinDesktop"
+            : profile.Kvm.WindowsScreenName.Trim();
+        string macName = string.IsNullOrWhiteSpace(profile.Kvm.MacScreenName)
+            ? "MacBook"
+            : profile.Kvm.MacScreenName.Trim();
+        string winSection = $"[computer_{winName}]";
+        string macSection = $"[computer_{macName}]";
 
         string updated = SetIniKeysInSection(iniContent, winSection, cornerSettings);
         updated = SetIniKeysInSection(updated, macSection, cornerSettings);
@@ -224,7 +230,10 @@ public static class DeskflowConfigPatcher
             ["modifierSuper"] = swapCtrlCmd ? "ctrl" : "super"
         };
 
-        string macSection = $"[computer_{profile.Kvm.MacScreenName.Trim()}]";
+        string macName = string.IsNullOrWhiteSpace(profile.Kvm.MacScreenName)
+            ? "MacBook"
+            : profile.Kvm.MacScreenName.Trim();
+        string macSection = $"[computer_{macName}]";
         return SetIniKeysInSection(iniContent, macSection, modSettings);
     }
 

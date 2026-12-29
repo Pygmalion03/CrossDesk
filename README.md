@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="CrossDesk banner" width="100%">
+  <img src="assets/banner.svg" alt="CrossDesk v2.0 banner" width="100%">
 </p>
 
 <p align="center">
@@ -16,13 +16,14 @@
   </a>
   <img src="https://img.shields.io/badge/macOS-14%2B%20SwiftUI-0A66C2" alt="macOS 14+ SwiftUI">
   <img src="https://img.shields.io/badge/Windows-10%2F11%20.NET%208-0D8A6A" alt="Windows 10/11 .NET 8">
+  <img src="https://img.shields.io/badge/Native%20KVM-Zero%20Deskflow-0A66C2" alt="Native KVM Zero Deskflow">
   <img src="https://img.shields.io/badge/Protocol-CrossDesk%2F2%20mTLS-111318" alt="CrossDesk/2 mTLS">
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-MIT-525B6B" alt="MIT License">
   </a>
 </p>
 
-**CrossDesk** bridges a macOS laptop and a Windows desktop into a single coherent multi-monitor workstation over your local LAN. Instead of juggling flaky physical KVM boxes, mismatched speaker volumes, and lost cursors across three screens, one click or hotkey switches your shared monitor's DDC/CI input, synchronizes master volume, bridges 48 kHz split-speaker stereo audio, and rewrites Deskflow KVM edge geometry automatically.
+**CrossDesk v2.0** is a **100% standalone native multi-monitor workstation bridge** uniting a macOS laptop and a Windows desktop over your local LAN. Instead of juggling flaky physical KVM boxes, mismatched speaker volumes, lost cursors, or separate third-party KVM daemons, CrossDesk ships with a **built-in native KVM engine and bidirectional clipboard sync** multiplexed over a single pinned mutual-TLS 1.2 channel (`TCP :24801`). One click or hotkey switches your shared monitor's DDC/CI input, synchronizes master volume, streams 48 kHz split-speaker stereo audio, and glides mouse, keyboard, and clipboard seamlessly across screens with **zero Deskflow required**.
 
 ---
 
@@ -35,7 +36,7 @@ CrossDesk runs natively as a lightweight SwiftUI + AppKit menu bar utility on ma
     <td width="50%" align="center">
       <img src="assets/screenshots/main-panel-light.png" alt="CrossDesk macOS Main Panel (Light)" width="100%">
       <br>
-      <sub><strong>Main Control Panel (Light)</strong>: Desk topology switcher, unified master volume, split-stereo routing, and cursor radar.</sub>
+      <sub><strong>Main Control Panel (Light)</strong>: Desk topology switcher, built-in native KVM and clipboard controls, unified volume, split-stereo routing, and cursor radar.</sub>
     </td>
     <td width="50%" align="center">
       <img src="assets/screenshots/main-panel-dark.png" alt="CrossDesk macOS Main Panel (Dark)" width="100%">
@@ -48,7 +49,7 @@ CrossDesk runs natively as a lightweight SwiftUI + AppKit menu bar utility on ma
 <p align="center">
   <img src="assets/screenshots/setup-sheet-light.png" alt="CrossDesk Hardware Profile Setup Sheet" width="76%">
   <br>
-  <sub><strong>Hardware Profile and Pairing Setup Sheet</strong>: Auto-detect Mac and Windows displays, DDC/CI input codes, WASAPI/CoreAudio endpoints, and sync <code>profile.json</code> live over mTLS.</sub>
+  <sub><strong>Hardware Profile and Pairing Setup Sheet</strong>: Auto-detect Mac and Windows displays, DDC/CI input codes, WASAPI/CoreAudio endpoints, configure native KVM preferences, and sync <code>profile.json</code> live over mTLS.</sub>
 </p>
 
 ---
@@ -57,11 +58,11 @@ CrossDesk runs natively as a lightweight SwiftUI + AppKit menu bar utility on ma
 
 | Capability | How It Works |
 | --- | --- |
-| **One-Click Multi-Host Display Switching** | Coordinates Windows DDC/CI VCP `0x60` monitor input switching, Win32 display topology, and macOS CoreGraphics display enable/disable to toggle seamlessly between **Daily 3-Screen** and **Windows Dual-Screen**. |
+| **Built-In Native KVM & Clipboard Sync (v2.0)** | Completely replaces Deskflow. Windows Raw Input (`WM_INPUT`) and low-level hooks capture unclamped relative mouse deltas and PS/2 Set 1 hardware scan codes, streaming binary `-101` events over `TCP :24801` to macOS `CGEvent` injection with physical per-display `CGDirectDisplayID` clamping, anti-echo UTF-8 clipboard sync, and anti-stuck-key `ReleaseAll` failsafes. |
+| **One-Click Multi-Host Display Switching** | Coordinates Windows DDC/CI VCP `0x60` monitor input switching, Win32 display topology, and macOS CoreGraphics display enable/disable to toggle cleanly between **Daily 3-Screen** and **Windows Dual-Screen**. |
 | **Unified Bidirectional Volume Sync** | Synchronizes system volume and mute state between macOS CoreAudio and Windows WASAPI in real time, pausing cleanly whenever Windows switches to headphones. |
 | **Virtual Split-Speaker 48 kHz Stereo over mTLS** | Captures Windows WASAPI render loopback at 48 kHz 16-bit stereo, streams over pinned mutual-TLS 1.2, and maps Left to your external monitor speaker + Right to your MacBook with dB volume-tracking compensation, pan, right-boost, and selectable `24 / 48 / 96 ms` jitter buffer. |
-| **Headless Deskflow KVM & Dynamic Edge Geometry** | Hosts `deskflow-core` cleanly without noisy UI windows and dynamically calculates proportional screen-edge overlap (`macBuiltInLogicalHeight / sharedLogicalHeight`) for natural cursor travel across mixed display heights. |
-| **60 FPS Cross-OS Cursor Radar (`Ctrl+Alt+F`)** | Renders a smooth high-DPI contracting radar ring around the active cursor on whichever OS currently holds input, with double-press centering and `Ctrl+Alt+F10` single-machine cursor lock. |
+| **60 FPS Cross-OS Cursor Radar (`Ctrl+Alt+F`)** | Renders a smooth high-DPI contracting radar ring around the active cursor on whichever OS currently holds input, with double-press centering, `Ctrl+Alt+Home` instant return to Windows, and `Ctrl+Alt+F10` single-machine cursor lock. |
 | **Hardware-Agnostic Setup & Windows System Tray** | Zero hardcoded monitor models or audio IDs. Live hardware discovery (`'I'`) populates macOS Setup Sheet pickers and pushes `profile.json` (`'J'`) straight to the Windows System Tray companion. |
 
 ---
@@ -69,23 +70,22 @@ CrossDesk runs natively as a lightweight SwiftUI + AppKit menu bar utility on ma
 ## Architecture
 
 <p align="center">
-  <img src="assets/architecture.svg" alt="CrossDesk Architecture Diagram" width="100%">
+  <img src="assets/architecture.svg" alt="CrossDesk v2.0 Standalone Architecture Diagram" width="100%">
 </p>
 
 - **LAN Discovery (`UDP :24802`)**: RFC 1918 same-subnet `CrossDesk/2?` / `CrossDesk/2!` probes locate the peer IP without hardcoding static addresses.
-- **Control & Audio Channel (`TCP :24801`)**: Persistent mutual-TLS 1.2+ stream carrying 48 kHz stereo PCM frames (`n > 0`), compact zero-allocation status/volume codes, `-100` JSON hardware capability frames, and `'J'` live `DeskProfile` pushes.
-- **KVM Bridge (`TCP :24800`)**: TLS-verified Deskflow server/client managed automatically as display ownership changes.
+- **Unified Control, Audio, KVM & Clipboard Channel (`TCP :24801`)**: Single persistent mutual-TLS 1.2+ connection carrying 48 kHz stereo PCM frames (`n > 0`), binary native KVM & clipboard frames (`-101`, up to 256 KiB), compact zero-allocation status/volume codes, `-100` JSON hardware capability frames, `'R'`/`'C'`/`'N'` KVM commands, and `'J'` live `DeskProfile` pushes. **Zero Deskflow, zero `:24800` port.**
 
-Read the complete binary framing and schema reference in [`protocol/PROTOCOL.md`](protocol/PROTOCOL.md).
+Read the complete binary framing, physical edge topology, and schema reference in [`protocol/PROTOCOL.md`](protocol/PROTOCOL.md).
 
 ---
 
 ## Quick Start
 
-### Prerequisites
+### Prerequisites (Zero Deskflow Required)
 
-- **macOS**: macOS 14+ (Sonoma or Sequoia), Xcode Command Line Tools (Swift 5.9+), Python 3.10+, and [Deskflow](https://github.com/deskflow/deskflow) (optional for KVM).
-- **Windows**: Windows 10/11 (x64), [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), a shared monitor with DDC/CI enabled in OSD, and [Deskflow](https://github.com/deskflow/deskflow) (optional for KVM).
+- **macOS**: macOS 14+ (Sonoma or Sequoia, Apple Silicon or Intel), Xcode Command Line Tools (Swift 5.9+), Python 3.10+, and **Accessibility permission** granted to `CrossDesk.app` (System Settings > Privacy & Security > Accessibility) for built-in native KVM input injection. No Deskflow or third-party KVM software required.
+- **Windows**: Windows 10/11 (x64), [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (for building from source; Release builds ship a self-contained single-file `CrossDesk.exe`), and a shared monitor with DDC/CI enabled in OSD. No Deskflow or third-party KVM software required.
 
 ### 1. Build and Install on macOS
 
@@ -154,12 +154,13 @@ CrossDesk authenticates both machines with pinned X.509 certificates stored loca
 
 > **Offline / Testing Setup**: You can also generate a complete self-signed client + server bundle into an explicit directory with `./tools/crossdesk-pair.py bundle-gen --out-dir ./pairing-bundle`.
 
-### 4. First-Run Hardware Profile Setup
+### 4. First-Run Hardware Profile and Accessibility Setup
 
 1. Launch **CrossDesk** on Windows (it appears in the System Tray) and **CrossDesk.app** on macOS (menu bar icon).
-2. Open the **Setup Sheet** (gear icon in the macOS panel). CrossDesk automatically queries Windows displays, DDC/CI support, WASAPI endpoints, and Deskflow screen names.
-3. Select your **Shared Monitor**, **Windows Primary**, **DDC/CI Mac & Windows input codes**, and **Audio endpoints**.
-4. Click **Save & Sync to Windows** to persist `profile.json` locally and push it over mTLS.
+2. On macOS, grant **Accessibility** permission to `CrossDesk.app` when prompted in the menu bar panel (click **Open Settings & Reveal**, enable CrossDesk, and click **Restart** if macOS requires relaunching for TCC). Built-in native KVM activates immediately once granted.
+3. Open the **Setup Sheet** (gear icon in the macOS panel). CrossDesk automatically queries Windows displays, DDC/CI support, and WASAPI endpoints.
+4. Select your **Shared Monitor**, **Windows Primary**, **DDC/CI Mac & Windows input codes**, **Audio endpoints**, and **Native KVM** preferences (Clipboard Sync, Natural Scroll, Mouse Speed, Edge Switch Delay, Corner Guard).
+5. Click **Save & Sync to Windows** to persist `profile.json` locally and push it live over mTLS.
 
 For manual configuration or reference, inspect [`protocol/profile.example.json`](protocol/profile.example.json).
 
@@ -169,10 +170,11 @@ For manual configuration or reference, inspect [`protocol/profile.example.json`]
 
 | Shortcut | Action |
 | --- | --- |
-| `Ctrl+Alt+M` | Toggle between **Daily 3-Screen** and **Windows Dual-Screen** |
+| `Ctrl+Alt+M` | Toggle between **Daily 3-Screen** and **Windows Dual-Screen** (returns cursor to Windows first) |
 | `Ctrl+Alt+F` | Trigger **60 FPS Cursor Radar** highlight on the active computer |
 | `Ctrl+Alt+F ×2` | Double-press within 400 ms to highlight and **center the cursor** on the active display |
-| `Ctrl+Alt+F10` | **Lock / Unlock** cursor to the current computer (temporarily suspends KVM edge switching) |
+| `Ctrl+Alt+Home` | **Force-return cursor** immediately to Windows Primary center and release all held keys/buttons on macOS |
+| `Ctrl+Alt+F10` | **Lock / Unlock** cursor to the current computer (temporarily suspends native KVM edge switching) |
 
 ---
 
@@ -188,15 +190,16 @@ Make sure **DDC/CI** is enabled in your shared monitor's on-screen menu. CrossDe
 | HDMI 2 | `18` | `0x12` |
 | USB-C / DP Alt Mode | `27` | `0x1B` |
 
-Additional legacy and vendor-specific codes are listed in [`protocol/PROTOCOL.md`](protocol/PROTOCOL.md#74-ddcci-vcp-0x60-input-source-codes).
+Additional legacy and vendor-specific codes are listed in [`protocol/PROTOCOL.md`](protocol/PROTOCOL.md#84-ddcci-vcp-0x60-input-source-codes).
 
 ---
 
 ## Security & Privacy Model
 
-- **Pinned Mutual-TLS 1.2+**: Both ends verify exact byte-for-byte DER leaf certificates (`CrossDeskServer.cer` and `CrossDeskClient.cer`) with network trust fetches disabled.
-- **RFC 1918 LAN Only**: Discovery probes and control sessions are strictly restricted to private IPv4 subnets (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`) on the local network.
-- **Zero Cloud Relay & Zero Telemetry**: No accounts, no external servers, no analytics.
+- **Single-Port Pinned Mutual-TLS 1.2+**: Both ends verify exact byte-for-byte DER leaf certificates (`CrossDeskServer.cer` and `CrossDeskClient.cer`) with network trust fetches disabled. All audio PCM, mouse deltas, keystrokes, clipboard text, and control commands travel strictly inside this encrypted `TCP :24801` tunnel.
+- **RFC 1918 LAN Only**: Discovery probes (`UDP :24802`) and control sessions (`TCP :24801`) are strictly restricted to private IPv4 subnets (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`) on the local network.
+- **Zero Cloud Relay & Zero Telemetry**: No accounts, no external servers, no analytics, and no disk logging of keystrokes or clipboard contents.
+- **Safe OS Escape & Anti-Stuck-Key Failsafes**: `Ctrl+Alt+Delete` and `Win+L` are never swallowed and immediately return control to Windows; `Ctrl+Alt+Home`, lock screen, sleep, or disconnect instantly release all held keys and mouse buttons on macOS.
 - **Zero Microphone Access**: Windows audio streaming uses WASAPI render loopback (`AUDCLNT_STREAMFLAGS_LOOPBACK`) on output speakers only.
 - **Owner-Only Storage**: Client identity, pinned certs, and `profile.json` are written with POSIX `0600` permissions on macOS; the Windows server private key stays in `Cert:\CurrentUser\My`.
 

@@ -24,17 +24,12 @@ internal static class Program
         Directory.CreateDirectory(DeskProfile.DefaultPairingDirectory);
         Directory.CreateDirectory(DeskProfile.DefaultLogsDirectory);
         DiagnosticsLog.EnsureFileExists();
-        DiagnosticsLog.Write("App", "CrossDesk Windows companion starting.");
+        DiagnosticsLog.Write("App", "CrossDesk v2.0 Windows companion starting (Built-in Native KVM).");
 
         DeskProfile profile = DeskProfile.LoadOrCreate();
 
+        CursorBeacon.Start();
         using var host = new LanHost(profile);
-        CursorBeacon.Start(
-            onToggleMode: host.NotifyHotkeyToggleMode,
-            onForwardToMac: host.NotifyCursorBeaconToMac,
-            onLockChanged: host.NotifyCursorLockChanged,
-            deskflowLogPathProvider: host.ResolveDeskflowLogPath);
-
         host.Start();
 
         try
@@ -45,7 +40,7 @@ internal static class Program
         finally
         {
             CursorBeacon.Stop();
-            DiagnosticsLog.Write("App", "CrossDesk Windows companion stopped.");
+            DiagnosticsLog.Write("App", "CrossDesk v2.0 Windows companion stopped.");
         }
 
         return 0;

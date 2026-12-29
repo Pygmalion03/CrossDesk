@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using CrossDesk.Core;
 using CrossDesk.Windows.Beacon;
+using CrossDesk.Windows.Kvm;
 using CrossDesk.Windows.Network;
 using Microsoft.Win32;
 
@@ -24,7 +25,10 @@ internal sealed class TrayApp : ApplicationContext
     private readonly ContextMenuStrip _menu;
     private readonly Font _headerFont;
     private readonly ToolStripMenuItem _statusHeaderItem;
+    private readonly ToolStripMenuItem _kvmStatusItem;
     private readonly ToolStripMenuItem _detailLineItem;
+    private readonly ToolStripMenuItem _returnCursorItem;
+    private readonly ToolStripMenuItem _clipboardSyncItem;
     private readonly ToolStripMenuItem _switchModeItem;
     private readonly ToolStripMenuItem _dailyModeItem;
     private readonly ToolStripMenuItem _dualModeItem;
@@ -53,9 +57,26 @@ internal sealed class TrayApp : ApplicationContext
             Enabled = false,
             Font = _headerFont
         };
+        _kvmStatusItem = new ToolStripMenuItem("Native KVM: Standby")
+        {
+            Enabled = false
+        };
         _detailLineItem = new ToolStripMenuItem("...")
         {
             Enabled = false
+        };
+
+        _returnCursorItem = new ToolStripMenuItem(
+            "Return Cursor to Windows (Ctrl+Alt+Home)",
+            null,
+            (_, _) => _host.ForceReturnCursorToWindows(pulseBeacon: true));
+
+        _clipboardSyncItem = new ToolStripMenuItem(
+            "Clipboard Sync",
+            null,
+            (_, _) => _host.ToggleClipboardSyncFromTray())
+        {
+            CheckOnClick = false
         };
 
         _dailyModeItem = new ToolStripMenuItem("Daily 3-Screen", null, (_, _) => _host.SwitchModeFromTray(dual: false));
@@ -75,8 +96,11 @@ internal sealed class TrayApp : ApplicationContext
         _quitItem = new ToolStripMenuItem("Quit CrossDesk", null, (_, _) => QuitApplication());
 
         _menu.Items.Add(_statusHeaderItem);
+        _menu.Items.Add(_kvmStatusItem);
         _menu.Items.Add(_detailLineItem);
         _menu.Items.Add(new ToolStripSeparator());
+        _menu.Items.Add(_returnCursorItem);
+        _menu.Items.Add(_clipboardSyncItem);
         _menu.Items.Add(_switchModeItem);
         _menu.Items.Add(_rescanItem);
         _menu.Items.Add(new ToolStripSeparator());
@@ -143,6 +167,26 @@ internal sealed class TrayApp : ApplicationContext
                 : "CrossDesk · Waiting for LAN..."
         };
 
+        string kvmStateText = snapshot.KvmStatus switch
+        {
+            NativeKvmStatus.OnMac => zh ? "控制 Mac 中" : "On Mac",
+            NativeKvmStatus.Active => zh ? "就绪" : "Active",
+            NativeKvmStatus.Paused => zh ? "已暂停" : "Paused",
+            _ => zh ? "待机" : "Standby"
+        };
+
+        string lockSuffix = snapshot.CursorLocked
+            ? (zh ? " (已锁定)" : " (Locked)")
+            : string.Empty;
+
+        string clipStateText = snapshot.ClipboardSyncEnabled
+            ? (zh ? "开" : "On")
+            : (zh ? "关" : "Off");
+
+        string kvmLineText = zh
+            ? $"内置 KVM：{kvmStateText}{lockSuffix} · 剪贴板同步：{clipStateText}"
+            : $"Native KVM: {kvmStateText}{lockSuffix} · Clipboard Sync: {clipStateText}";
+
         string layoutLabel = snapshot.LayoutStatus switch
         {
             StatusCodes.LayoutDaily3Screen => zh ? "日常三屏" : "Daily 3-Screen",
@@ -159,7 +203,13 @@ internal sealed class TrayApp : ApplicationContext
             : $"Layout: {layoutLabel} · Audio: {audioShort}";
 
         _statusHeaderItem.Text = headerText;
+        _kvmStatusItem.Text = kvmLineText;
         _detailLineItem.Text = detailText;
+        _returnCursorItem.Text = zh
+            ? "收回光标到 Windows (Ctrl+Alt+Home)"
+            : "Return Cursor to Windows (Ctrl+Alt+Home)";
+        _clipboardSyncItem.Text = zh ? "双向剪贴板同步" : "Clipboard Sync";
+        _clipboardSyncItem.Checked = snapshot.ClipboardSyncEnabled;
         _switchModeItem.Text = zh ? "切换桌面模式" : "Switch Desktop Mode";
         _dailyModeItem.Text = zh ? "日常三屏" : "Daily 3-Screen";
         _dualModeItem.Text = zh ? "Windows 双屏" : "Windows Dual-Screen";

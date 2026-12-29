@@ -72,6 +72,7 @@ struct DeskTopologyView: View {
                     edgeBridge(
                         isCrossOS: !sharedIsWindows,
                         isLocked: controller.cursorLocked && !sharedIsWindows,
+                        isKvmPaused: !controller.wantKeys && !sharedIsWindows,
                         leftColor: sharedAccent,
                         rightColor: winAccent
                     )
@@ -93,6 +94,7 @@ struct DeskTopologyView: View {
                     edgeBridge(
                         isCrossOS: true,
                         isLocked: controller.cursorLocked,
+                        isKvmPaused: !controller.wantKeys,
                         leftColor: winAccent,
                         rightColor: macAccent
                     )
@@ -301,6 +303,7 @@ struct DeskTopologyView: View {
     private func edgeBridge(
         isCrossOS: Bool,
         isLocked: Bool,
+        isKvmPaused: Bool = false,
         leftColor: Color,
         rightColor: Color
     ) -> some View {
@@ -319,6 +322,7 @@ struct DeskTopologyView: View {
                             endPoint: .trailing
                         )
                     )
+                    .opacity(isKvmPaused ? 0.35 : 1.0)
             }
             RoundedRectangle(cornerRadius: 1)
                 .fill(
@@ -327,6 +331,7 @@ struct DeskTopologyView: View {
                         : (isCrossOS ? CrossDeskTheme.border(scheme) : rightColor.opacity(0.5))
                 )
                 .frame(width: 16, height: 1.5)
+                .opacity(isKvmPaused ? 0.45 : 1.0)
         }
         .frame(width: 22)
     }

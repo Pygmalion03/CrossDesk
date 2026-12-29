@@ -94,9 +94,9 @@ public sealed class DeskProfile
             {
                 errors.Add("network.discoveryPort must be between 1024 and 65535.");
             }
-            if (Network.DeskflowPort is < 1024 or > 65535)
+            if (Network.DeskflowPort.HasValue && Network.DeskflowPort.Value is < 1024 or > 65535)
             {
-                errors.Add("network.deskflowPort must be between 1024 and 65535.");
+                errors.Add("network.deskflowPort must be between 1024 and 65535 when present.");
             }
         }
 
@@ -136,13 +136,11 @@ public sealed class DeskProfile
         }
         else
         {
-            if (string.IsNullOrWhiteSpace(Kvm.WindowsScreenName))
+            if (double.IsNaN(Kvm.MouseSensitivity)
+                || double.IsInfinity(Kvm.MouseSensitivity)
+                || Kvm.MouseSensitivity is < 0.3 or > 3.0)
             {
-                errors.Add("kvm.windowsScreenName cannot be empty.");
-            }
-            if (string.IsNullOrWhiteSpace(Kvm.MacScreenName))
-            {
-                errors.Add("kvm.macScreenName cannot be empty.");
+                errors.Add("kvm.mouseSensitivity must be between 0.3 and 3.0.");
             }
             if (Kvm.SwitchDelayMs is < 0 or > 2000)
             {
@@ -170,7 +168,10 @@ public sealed class DeskProfile
         Network ??= new NetworkConfig();
         if (Network.ControlPort is < 1024 or > 65535) Network.ControlPort = 24801;
         if (Network.DiscoveryPort is < 1024 or > 65535) Network.DiscoveryPort = 24802;
-        if (Network.DeskflowPort is < 1024 or > 65535) Network.DeskflowPort = 24800;
+        if (Network.DeskflowPort.HasValue && Network.DeskflowPort.Value is < 1024 or > 65535)
+        {
+            Network.DeskflowPort = null;
+        }
 
         Displays ??= new DisplaysConfig();
         Displays.SharedMonitor ??= new SharedMonitorConfig();
@@ -213,19 +214,20 @@ public sealed class DeskProfile
         Audio.BufferMs = Math.Clamp(Audio.BufferMs, 12, 250);
 
         Kvm ??= new KvmConfig();
-        Kvm.WindowsScreenName = string.IsNullOrWhiteSpace(Kvm.WindowsScreenName)
-            ? "WinDesktop"
-            : Kvm.WindowsScreenName.Trim();
-        Kvm.MacScreenName = string.IsNullOrWhiteSpace(Kvm.MacScreenName)
-            ? "MacBook"
-            : Kvm.MacScreenName.Trim();
+        if (double.IsNaN(Kvm.MouseSensitivity) || double.IsInfinity(Kvm.MouseSensitivity) || Kvm.MouseSensitivity <= 0.0)
+        {
+            Kvm.MouseSensitivity = 1.0;
+        }
+        Kvm.MouseSensitivity = Math.Clamp(Kvm.MouseSensitivity, 0.3, 3.0);
         Kvm.SwitchDelayMs = Math.Clamp(Kvm.SwitchDelayMs, 0, 2000);
         Kvm.SwitchCornerSize = Math.Clamp(Kvm.SwitchCornerSize, 0, 256);
-        Kvm.DeskflowConfigPathMac = (Kvm.DeskflowConfigPathMac ?? string.Empty).Trim();
-        Kvm.DeskflowCorePathMac = string.IsNullOrWhiteSpace(Kvm.DeskflowCorePathMac)
-            ? "/Applications/Deskflow.app/Contents/MacOS/deskflow-core"
-            : Kvm.DeskflowCorePathMac.Trim();
-        Kvm.DeskflowExecutableWindows = (Kvm.DeskflowExecutableWindows ?? string.Empty).Trim();
+
+        // Trim optional legacy fields when present; normalize blank strings to null for clean v2 JSON output.
+        Kvm.WindowsScreenName = string.IsNullOrWhiteSpace(Kvm.WindowsScreenName) ? null : Kvm.WindowsScreenName.Trim();
+        Kvm.MacScreenName = string.IsNullOrWhiteSpace(Kvm.MacScreenName) ? null : Kvm.MacScreenName.Trim();
+        Kvm.DeskflowConfigPathMac = string.IsNullOrWhiteSpace(Kvm.DeskflowConfigPathMac) ? null : Kvm.DeskflowConfigPathMac.Trim();
+        Kvm.DeskflowCorePathMac = string.IsNullOrWhiteSpace(Kvm.DeskflowCorePathMac) ? null : Kvm.DeskflowCorePathMac.Trim();
+        Kvm.DeskflowExecutableWindows = string.IsNullOrWhiteSpace(Kvm.DeskflowExecutableWindows) ? null : Kvm.DeskflowExecutableWindows.Trim();
 
         return this;
     }
@@ -318,11 +320,12 @@ public sealed class NetworkConfig
     [JsonPropertyName("discoveryPort")]
     public int DiscoveryPort { get; set; } = 24802;
 
-    [JsonPropertyName("deskflowPort")]
-    public int DeskflowPort { get; set; } = 24800;
-
     [JsonPropertyName("preferWiredLan")]
     public bool PreferWiredLan { get; set; } = true;
+
+    [JsonPropertyName("deskflowPort")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? DeskflowPort { get; set; }
 }
 
 public sealed class DisplaysConfig
@@ -426,11 +429,17 @@ public sealed class AudioConfig
 
 public sealed class KvmConfig
 {
-    [JsonPropertyName("windowsScreenName")]
-    public string WindowsScreenName { get; set; } = "WinDesktop";
+    [JsonPropertyName("enabled")]
+    public bool Enabled { get; set; } = true;
 
-    [JsonPropertyName("macScreenName")]
-    public string MacScreenName { get; set; } = "MacBook";
+    [JsonPropertyName("clipboardSync")]
+    public bool ClipboardSync { get; set; } = true;
+
+    [JsonPropertyName("naturalScroll")]
+    public bool NaturalScroll { get; set; }
+
+    [JsonPropertyName("mouseSensitivity")]
+    public double MouseSensitivity { get; set; } = 1.0;
 
     [JsonPropertyName("swapMacCtrlCmd")]
     public bool SwapMacCtrlCmd { get; set; }
@@ -441,12 +450,24 @@ public sealed class KvmConfig
     [JsonPropertyName("switchCornerSize")]
     public int SwitchCornerSize { get; set; } = 48;
 
+    // Optional legacy v1 fields retained strictly for backward-compatible profile.json loading.
+    [JsonPropertyName("windowsScreenName")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? WindowsScreenName { get; set; }
+
+    [JsonPropertyName("macScreenName")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? MacScreenName { get; set; }
+
     [JsonPropertyName("deskflowConfigPathMac")]
-    public string DeskflowConfigPathMac { get; set; } = string.Empty;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DeskflowConfigPathMac { get; set; }
 
     [JsonPropertyName("deskflowCorePathMac")]
-    public string DeskflowCorePathMac { get; set; } = "/Applications/Deskflow.app/Contents/MacOS/deskflow-core";
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DeskflowCorePathMac { get; set; }
 
     [JsonPropertyName("deskflowExecutableWindows")]
-    public string DeskflowExecutableWindows { get; set; } = string.Empty;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DeskflowExecutableWindows { get; set; }
 }

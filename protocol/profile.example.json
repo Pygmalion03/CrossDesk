@@ -4,7 +4,6 @@
   "network": {
     "controlPort": 24801,
     "discoveryPort": 24802,
-    "deskflowPort": 24800,
     "preferWiredLan": true
   },
   "displays": {
@@ -17,9 +16,7 @@
       "windowsMonitorNameMatch": "Studio 27",
       "ddcMacInputCode": 18,
       "ddcWindowsInputCode": 15,
-      "positionInDualMode": "left",
-      "macBuiltInLogicalHeight": 900,
-      "sharedLogicalHeight": 1440
+      "positionInDualMode": "left"
     },
     "windowsPrimary": {
       "label": "ProDisplay 27\" 4K",
@@ -43,13 +40,12 @@
     "bufferMs": 48
   },
   "kvm": {
-    "windowsScreenName": "WinDesktop",
-    "macScreenName": "MacBook",
+    "enabled": true,
+    "clipboardSync": true,
+    "naturalScroll": false,
+    "mouseSensitivity": 1.0,
     "swapMacCtrlCmd": false,
     "switchDelayMs": 90,
-    "switchCornerSize": 48,
-    "deskflowConfigPathMac": "",
-    "deskflowCorePathMac": "/Applications/Deskflow.app/Contents/MacOS/deskflow-core",
-    "deskflowExecutableWindows": ""
+    "switchCornerSize": 48
   }
 }

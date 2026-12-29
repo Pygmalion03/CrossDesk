@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MACOS_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 BUILD_DIR="$MACOS_DIR/build"
 APP_BUNDLE="$BUILD_DIR/CrossDesk.app"
-VERSION="${CROSSDESK_VERSION:-1.0.0}"
+VERSION="${CROSSDESK_VERSION:-2.0.0}"
 BUILD_NUMBER="${CROSSDESK_BUILD_NUMBER:-1}"
 BUNDLE_ID="dev.crossdesk.app"
 
@@ -56,7 +56,8 @@ info = {
     "NSHighResolutionCapable": True,
     "NSLocalNetworkUsageDescription": (
         "CrossDesk discovers and connects to your paired Windows PC over your local network "
-        "to switch displays, sync volume, stream stereo audio, and bridge Deskflow KVM."
+        "to switch displays, sync volume, stream stereo audio, and provide built-in mouse, "
+        "keyboard, and clipboard sharing."
     ),
 }
 if has_icon:

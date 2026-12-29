@@ -109,7 +109,19 @@ struct LocalLANAndLocalizationTests {
             (en.volumeHintActive, zh.volumeHintActive),
             (en.errSharedDDCRejected, zh.errSharedDDCRejected),
             (en.saveAndSyncButton, zh.saveAndSyncButton),
-            (en.menuOpenPanel, zh.menuOpenPanel)
+            (en.menuOpenPanel, zh.menuOpenPanel),
+            (en.axTitle, zh.axTitle),
+            (en.axBody, zh.axBody),
+            (en.axButton, zh.axButton),
+            (en.restartAppButton, zh.restartAppButton),
+            (en.statusNeedsAccessibility, zh.statusNeedsAccessibility),
+            (en.clipboardSyncFullLabel, zh.clipboardSyncFullLabel),
+            (en.naturalScrollLabel, zh.naturalScrollLabel),
+            (en.mouseSensitivityLabel, zh.mouseSensitivityLabel),
+            (en.sectionNativeKvm, zh.sectionNativeKvm),
+            (en.footerNativeActive, zh.footerNativeActive),
+            (en.errKvmSync, zh.errKvmSync),
+            (en.edgeOverlapHint(percent: 63, macH: 900, sharedH: 1440), zh.edgeOverlapHint(percent: 63, macH: 900, sharedH: 1440))
         ]
 
         for (e, z) in pairs {
@@ -118,6 +130,8 @@ struct LocalLANAndLocalizationTests {
             #expect(e != z)
             #expect(!e.contains("—"))
             #expect(!z.contains("—"))
+            #expect(!e.lowercased().contains("deskflow"))
+            #expect(!z.lowercased().contains("deskflow"))
         }
     }
 }

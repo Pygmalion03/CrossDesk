@@ -55,18 +55,15 @@ public enum DDCInputPreset: Int, CaseIterable, Identifiable, Sendable {
 public struct NetworkConfig: Codable, Equatable, Sendable {
     public var controlPort: UInt16
     public var discoveryPort: UInt16
-    public var deskflowPort: UInt16
     public var preferWiredLan: Bool
 
     public init(
         controlPort: UInt16 = 24801,
         discoveryPort: UInt16 = 24802,
-        deskflowPort: UInt16 = 24800,
         preferWiredLan: Bool = true
     ) {
         self.controlPort = controlPort
         self.discoveryPort = discoveryPort
-        self.deskflowPort = deskflowPort
         self.preferWiredLan = preferWiredLan
     }
 
@@ -74,7 +71,6 @@ public struct NetworkConfig: Codable, Equatable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         controlPort = try c.decodeIfPresent(UInt16.self, forKey: .controlPort) ?? 24801
         discoveryPort = try c.decodeIfPresent(UInt16.self, forKey: .discoveryPort) ?? 24802
-        deskflowPort = try c.decodeIfPresent(UInt16.self, forKey: .deskflowPort) ?? 24800
         preferWiredLan = try c.decodeIfPresent(Bool.self, forKey: .preferWiredLan) ?? true
     }
 }
@@ -252,45 +248,50 @@ public struct AudioConfig: Codable, Equatable, Sendable {
 }
 
 public struct KVMConfig: Codable, Equatable, Sendable {
-    public var windowsScreenName: String
-    public var macScreenName: String
+    public var enabled: Bool
+    public var clipboardSync: Bool
+    public var naturalScroll: Bool
+    public var mouseSensitivity: Double
     public var swapMacCtrlCmd: Bool
     public var switchDelayMs: Int
     public var switchCornerSize: Int
-    public var deskflowConfigPathMac: String
-    public var deskflowCorePathMac: String
-    public var deskflowExecutableWindows: String
+
+    public static func clampSensitivity(_ value: Double) -> Double {
+        guard value.isFinite else { return 1.0 }
+        return min(3.0, max(0.3, value))
+    }
 
     public init(
-        windowsScreenName: String = "WinDesktop",
-        macScreenName: String = "MacBook",
+        enabled: Bool = true,
+        clipboardSync: Bool = true,
+        naturalScroll: Bool = false,
+        mouseSensitivity: Double = 1.0,
         swapMacCtrlCmd: Bool = false,
         switchDelayMs: Int = 90,
-        switchCornerSize: Int = 48,
-        deskflowConfigPathMac: String = "",
-        deskflowCorePathMac: String = "/Applications/Deskflow.app/Contents/MacOS/deskflow-core",
-        deskflowExecutableWindows: String = ""
+        switchCornerSize: Int = 48
     ) {
-        self.windowsScreenName = windowsScreenName
-        self.macScreenName = macScreenName
+        self.enabled = enabled
+        self.clipboardSync = clipboardSync
+        self.naturalScroll = naturalScroll
+        self.mouseSensitivity = Self.clampSensitivity(mouseSensitivity)
         self.swapMacCtrlCmd = swapMacCtrlCmd
         self.switchDelayMs = max(0, switchDelayMs)
         self.switchCornerSize = max(0, switchCornerSize)
-        self.deskflowConfigPathMac = deskflowConfigPathMac
-        self.deskflowCorePathMac = deskflowCorePathMac
-        self.deskflowExecutableWindows = deskflowExecutableWindows
     }
 
+    /// Backward-compatible decoder: safely ignores legacy v1 Deskflow keys
+    /// (`windowsScreenName`, `macScreenName`, `deskflowConfigPathMac`,
+    /// `deskflowCorePathMac`, `deskflowExecutableWindows`) when loading older profiles.
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        windowsScreenName = try c.decodeIfPresent(String.self, forKey: .windowsScreenName) ?? "WinDesktop"
-        macScreenName = try c.decodeIfPresent(String.self, forKey: .macScreenName) ?? "MacBook"
+        enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
+        clipboardSync = try c.decodeIfPresent(Bool.self, forKey: .clipboardSync) ?? true
+        naturalScroll = try c.decodeIfPresent(Bool.self, forKey: .naturalScroll) ?? false
+        let rawSens = try c.decodeIfPresent(Double.self, forKey: .mouseSensitivity) ?? 1.0
+        mouseSensitivity = Self.clampSensitivity(rawSens)
         swapMacCtrlCmd = try c.decodeIfPresent(Bool.self, forKey: .swapMacCtrlCmd) ?? false
         switchDelayMs = max(0, try c.decodeIfPresent(Int.self, forKey: .switchDelayMs) ?? 90)
         switchCornerSize = max(0, try c.decodeIfPresent(Int.self, forKey: .switchCornerSize) ?? 48)
-        deskflowConfigPathMac = try c.decodeIfPresent(String.self, forKey: .deskflowConfigPathMac) ?? ""
-        deskflowCorePathMac = try c.decodeIfPresent(String.self, forKey: .deskflowCorePathMac) ?? "/Applications/Deskflow.app/Contents/MacOS/deskflow-core"
-        deskflowExecutableWindows = try c.decodeIfPresent(String.self, forKey: .deskflowExecutableWindows) ?? ""
     }
 }
 
@@ -335,8 +336,8 @@ public struct DeskProfile: Codable, Equatable, Sendable {
         set { language = newValue.rawValue }
     }
 
-    /// Computes the percentage of the Mac virtual edge covered by the built-in display
-    /// when a taller external shared monitor sits beside it in Daily 3-Screen mode.
+    /// Computes the percentage of vertical height shared between the Mac built-in display
+    /// and the external shared monitor in Daily 3-Screen mode.
     public static func builtInEdgePercent(macHeight: Int, sharedHeight: Int) -> Int {
         guard macHeight > 0, sharedHeight > 0 else { return 100 }
         let total = max(macHeight, sharedHeight)
@@ -359,7 +360,6 @@ public struct DeskProfile: Codable, Equatable, Sendable {
             network: NetworkConfig(
                 controlPort: 24801,
                 discoveryPort: 24802,
-                deskflowPort: 24800,
                 preferWiredLan: true
             ),
             displays: DisplaysConfig(
@@ -396,14 +396,13 @@ public struct DeskProfile: Codable, Equatable, Sendable {
                 bufferMs: 48
             ),
             kvm: KVMConfig(
-                windowsScreenName: "WinDesktop",
-                macScreenName: "MacBook",
+                enabled: true,
+                clipboardSync: true,
+                naturalScroll: false,
+                mouseSensitivity: 1.0,
                 swapMacCtrlCmd: false,
                 switchDelayMs: 90,
-                switchCornerSize: 48,
-                deskflowConfigPathMac: "",
-                deskflowCorePathMac: "/Applications/Deskflow.app/Contents/MacOS/deskflow-core",
-                deskflowExecutableWindows: ""
+                switchCornerSize: 48
             )
         )
     }

@@ -71,32 +71,19 @@ internal static class DiagnosticsLog
     }
 }
 
+/// <summary>
+/// High-DPI 60 FPS layered radar overlay for Windows cursor location feedback.
+/// Keyboard hooks are owned centrally by <see cref="Kvm.NativeKvmServer"/> to guarantee
+/// a single unified WH_KEYBOARD_LL hook with zero duplication or race conditions.
+/// </summary>
 internal static class CursorBeacon
 {
     private const int BaseSize = 280;
-    private const int WH_KEYBOARD_LL = 13;
-    private const int WM_KEYDOWN = 0x0100;
-    private const int WM_KEYUP = 0x0101;
-    private const int WM_SYSKEYDOWN = 0x0104;
-    private const int WM_SYSKEYUP = 0x0105;
 
-    private const int WM_APP_FIND = 0x8001;
-    private const int WM_APP_FIND_CENTER = 0x8002;
-    private const int WM_APP_FORCE_PRIMARY = 0x8003;
-    private const int WM_APP_HOTKEY_M = 0x8004;
-    private const int WM_APP_HOTKEY_F = 0x8005;
-    private const int WM_APP_CHECK_LOCK = 0x8006;
-    private const int WM_APP_REHOOK = 0x8007;
+    private const int WM_APP_PULSE_LOCAL = 0x8001;
+    private const int WM_APP_PULSE_CENTER = 0x8002;
+    private const int WM_APP_PULSE_AT = 0x8003;
     private const int WM_APP_QUIT = 0x8008;
-
-    private const int VK_SHIFT = 0x10;
-    private const int VK_CONTROL = 0x11;
-    private const int VK_MENU = 0x12;
-    private const int VK_LWIN = 0x5B;
-    private const int VK_RWIN = 0x5C;
-    private const int VK_F = 0x46;
-    private const int VK_M = 0x4D;
-    private const int VK_F10 = 0x79;
 
     private const int WS_POPUP = unchecked((int)0x80000000);
     private const int WS_EX_TOPMOST = 0x00000008;
@@ -111,8 +98,6 @@ internal static class CursorBeacon
     private static readonly IntPtr HWND_TOPMOST = new(-1);
     private const uint SWP_NOACTIVATE = 0x0010;
     private const uint SWP_SHOWWINDOW = 0x0040;
-
-    private delegate IntPtr HookProc(int nCode, IntPtr wParam, IntPtr lParam);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct POINT
@@ -165,23 +150,11 @@ internal static class CursorBeacon
     [DllImport("user32.dll")]
     private static extern IntPtr SetThreadDpiAwarenessContext(IntPtr ctx);
 
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern IntPtr SetWindowsHookEx(int idHook, HookProc lpfn, IntPtr hMod, uint dwThreadId);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern bool UnhookWindowsHookEx(IntPtr hhk);
-
-    [DllImport("user32.dll")]
-    private static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
-
-    [DllImport("user32.dll")]
-    private static extern short GetAsyncKeyState(int vKey);
-
-    [DllImport("kernel32.dll", CharSet = CharSet.Auto)]
-    private static extern IntPtr GetModuleHandle(string? lpModuleName);
-
     [DllImport("user32.dll")]
     private static extern bool GetCursorInfo(ref CURSORINFO pci);
+
+    [DllImport("user32.dll")]
+    private static extern bool GetCursorPos(out POINT lpPoint);
 
     [DllImport("user32.dll")]
     private static extern bool SetCursorPos(int x, int y);
@@ -243,33 +216,25 @@ internal static class CursorBeacon
         ref BLENDFUNCTION pblend,
         uint dwFlags);
 
-    // Static GC roots prevent Release JIT optimization from collecting NativeWindow or hook delegate.
+    // Static GC root prevents Release JIT optimization from collecting NativeWindow.
     private static BeaconWindow? _hostWindow;
-    private static HookProc? _staticHookProc;
     private static IntPtr _hostHandle = IntPtr.Zero;
 
-    public static void Request(int mode)
-    {
-        IntPtr h = _hostHandle;
-        if (h == IntPtr.Zero)
-        {
-            return;
-        }
-        int msg = mode switch
-        {
-            2 => WM_APP_FORCE_PRIMARY,
-            1 => WM_APP_FIND_CENTER,
-            _ => WM_APP_FIND
-        };
-        PostMessage(h, msg, IntPtr.Zero, IntPtr.Zero);
-    }
-
-    public static void RefreshHook()
+    public static void PulseLocal(bool center)
     {
         IntPtr h = _hostHandle;
         if (h != IntPtr.Zero)
         {
-            PostMessage(h, WM_APP_REHOOK, IntPtr.Zero, IntPtr.Zero);
+            PostMessage(h, center ? WM_APP_PULSE_CENTER : WM_APP_PULSE_LOCAL, IntPtr.Zero, IntPtr.Zero);
+        }
+    }
+
+    public static void PulseAt(int x, int y)
+    {
+        IntPtr h = _hostHandle;
+        if (h != IntPtr.Zero)
+        {
+            PostMessage(h, WM_APP_PULSE_AT, new IntPtr(x), new IntPtr(y));
         }
     }
 
@@ -282,11 +247,7 @@ internal static class CursorBeacon
         }
     }
 
-    public static void Start(
-        Action onToggleMode,
-        Action<bool> onForwardToMac,
-        Action<bool> onLockChanged,
-        Func<string?> deskflowLogPathProvider)
+    public static void Start()
     {
         var thread = new Thread(() =>
         {
@@ -299,14 +260,11 @@ internal static class CursorBeacon
                 // Older Windows builds may ignore thread DPI context.
             }
 
-            var win = new BeaconWindow(onToggleMode, onForwardToMac, onLockChanged, deskflowLogPathProvider);
+            var win = new BeaconWindow();
             _hostWindow = win;
             _hostHandle = win.Handle;
 
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
-            GC.Collect();
-            DiagnosticsLog.Write("Beacon", $"Started gcVerified=True handle={_hostHandle}");
+            DiagnosticsLog.Write("Beacon", $"Overlay started handle={_hostHandle}");
 
             Application.Run();
             win.Cleanup();
@@ -324,36 +282,17 @@ internal static class CursorBeacon
 
     private sealed class BeaconWindow : NativeWindow
     {
-        private readonly Action _onToggleMode;
-        private readonly Action<bool> _onForwardToMac;
-        private readonly Action<bool> _onLockChanged;
-        private readonly Func<string?> _deskflowLogPathProvider;
         private readonly Stopwatch _clock = Stopwatch.StartNew();
         private readonly System.Windows.Forms.Timer _anim;
         private readonly float _dpiScale;
         private readonly int _pxSize;
-        private IntPtr _hookHandle = IntPtr.Zero;
-        private bool _fHeld;
-        private bool _mHeld;
-        private bool _f10Held;
-        private long _lastHotkeyFindMs = -5000;
         private long _animStartMs;
         private int _cx;
         private int _cy;
         private bool _animating;
 
-        public BeaconWindow(
-            Action toggleMode,
-            Action<bool> forwardToMac,
-            Action<bool> lockChanged,
-            Func<string?> deskflowLogPathProvider)
+        public BeaconWindow()
         {
-            _onToggleMode = toggleMode;
-            _onForwardToMac = forwardToMac;
-            _onLockChanged = lockChanged;
-            _deskflowLogPathProvider = deskflowLogPathProvider;
-            _staticHookProc = OnKeyHook;
-
             _dpiScale = ComputeScale();
             _pxSize = (int)Math.Round(BaseSize * _dpiScale);
 
@@ -370,7 +309,6 @@ internal static class CursorBeacon
             CreateHandle(cp);
 
             DiagnosticsLog.Write("Beacon", $"Init scale={_dpiScale:F2} pxSize={_pxSize}");
-            InstallHook();
 
             _anim = new System.Windows.Forms.Timer { Interval = 16 };
             _anim.Tick += OnTick;
@@ -380,11 +318,6 @@ internal static class CursorBeacon
         {
             _anim.Stop();
             _anim.Dispose();
-            if (_hookHandle != IntPtr.Zero)
-            {
-                UnhookWindowsHookEx(_hookHandle);
-                _hookHandle = IntPtr.Zero;
-            }
             if (Handle != IntPtr.Zero)
             {
                 DestroyHandle();
@@ -411,87 +344,6 @@ internal static class CursorBeacon
             return Math.Clamp(scale, 1.0f, 2.5f);
         }
 
-        private void InstallHook()
-        {
-            if (_hookHandle != IntPtr.Zero)
-            {
-                UnhookWindowsHookEx(_hookHandle);
-                _hookHandle = IntPtr.Zero;
-            }
-            HookProc proc = _staticHookProc!;
-            _hookHandle = SetWindowsHookEx(WH_KEYBOARD_LL, proc, GetModuleHandle(null), 0);
-            int err = _hookHandle != IntPtr.Zero ? 0 : Marshal.GetLastWin32Error();
-            DiagnosticsLog.Write("Beacon", $"Hook installed={_hookHandle != IntPtr.Zero} err={err}");
-        }
-
-        private IntPtr OnKeyHook(int nCode, IntPtr wParam, IntPtr lParam)
-        {
-            try
-            {
-                if (nCode >= 0)
-                {
-                    int vk = Marshal.ReadInt32(lParam);
-                    if (vk is VK_F or VK_M or VK_F10)
-                    {
-                        int flags = Marshal.ReadInt32(lParam, 8);
-                        if ((flags & 0x10) == 0)
-                        {
-                            int msg = unchecked((int)wParam.ToInt64());
-                            if (msg is WM_KEYUP or WM_SYSKEYUP)
-                            {
-                                if (vk == VK_F) _fHeld = false;
-                                else if (vk == VK_M) _mHeld = false;
-                                else if (vk == VK_F10) _f10Held = false;
-                            }
-                            else if (msg is WM_KEYDOWN or WM_SYSKEYDOWN)
-                            {
-                                bool ctrl = (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0;
-                                bool alt = (GetAsyncKeyState(VK_MENU) & 0x8000) != 0;
-                                bool shift = (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0;
-                                bool win = (GetAsyncKeyState(VK_LWIN) & 0x8000) != 0
-                                    || (GetAsyncKeyState(VK_RWIN) & 0x8000) != 0;
-
-                                if (ctrl && alt && !shift && !win)
-                                {
-                                    if (vk == VK_F)
-                                    {
-                                        if (!_fHeld)
-                                        {
-                                            _fHeld = true;
-                                            PostMessage(Handle, WM_APP_HOTKEY_F, IntPtr.Zero, IntPtr.Zero);
-                                        }
-                                        return new IntPtr(1);
-                                    }
-                                    if (vk == VK_M)
-                                    {
-                                        if (!_mHeld)
-                                        {
-                                            _mHeld = true;
-                                            PostMessage(Handle, WM_APP_HOTKEY_M, IntPtr.Zero, IntPtr.Zero);
-                                        }
-                                        return new IntPtr(1);
-                                    }
-                                    if (vk == VK_F10)
-                                    {
-                                        if (!_f10Held)
-                                        {
-                                            _f10Held = true;
-                                            PostMessage(Handle, WM_APP_CHECK_LOCK, IntPtr.Zero, IntPtr.Zero);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            catch
-            {
-                // Never break keyboard hook chain.
-            }
-            return CallNextHookEx(_hookHandle, nCode, wParam, lParam);
-        }
-
         private static bool TryVisibleCursor(out int x, out int y)
         {
             var ci = new CURSORINFO { cbSize = Marshal.SizeOf<CURSORINFO>() };
@@ -501,80 +353,34 @@ internal static class CursorBeacon
                 y = ci.pt.Y;
                 return true;
             }
-            x = 0;
-            y = 0;
+            if (GetCursorPos(out POINT pt))
+            {
+                x = pt.X;
+                y = pt.Y;
+                return true;
+            }
+            x = GetSystemMetrics(0) / 2;
+            y = GetSystemMetrics(1) / 2;
             return false;
         }
 
-        private void HandleFind(bool center, bool forcePrimary)
+        private void HandlePulseLocal(bool center)
         {
-            if (forcePrimary)
-            {
-                int px = GetSystemMetrics(0) / 2;
-                int py = GetSystemMetrics(1) / 2;
-                SetCursorPos(px, py);
-                DiagnosticsLog.Write("Beacon", $"ForcePrimary ({px},{py})");
-                StartPulseAt(px, py);
-                return;
-            }
-
-            if (!TryVisibleCursor(out int x, out int y))
-            {
-                DiagnosticsLog.Write("Beacon", $"ForwardToMac center={center}");
-                bool c = center;
-                ThreadPool.QueueUserWorkItem(_ => _onForwardToMac(c));
-                return;
-            }
-
+            int x;
+            int y;
             if (center)
             {
                 x = GetSystemMetrics(0) / 2;
                 y = GetSystemMetrics(1) / 2;
                 SetCursorPos(x, y);
             }
+            else
+            {
+                TryVisibleCursor(out x, out y);
+            }
 
             DiagnosticsLog.Write("Beacon", $"PulseWindows ({x},{y}) center={center}");
             StartPulseAt(x, y);
-        }
-
-        private void CheckLockFromLog()
-        {
-            ThreadPool.QueueUserWorkItem(_ =>
-            {
-                Thread.Sleep(220);
-                try
-                {
-                    string? logPath = _deskflowLogPathProvider();
-                    if (string.IsNullOrWhiteSpace(logPath) || !File.Exists(logPath))
-                    {
-                        return;
-                    }
-
-                    string tail;
-                    using (var fs = new FileStream(logPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
-                    {
-                        long len = fs.Length;
-                        int take = (int)Math.Min(4096, len);
-                        fs.Seek(len - take, SeekOrigin.Begin);
-                        byte[] buf = new byte[take];
-                        int n = fs.Read(buf, 0, take);
-                        tail = Encoding.UTF8.GetString(buf, 0, n);
-                    }
-
-                    int lockedIdx = tail.LastIndexOf("cursor locked to current computer", StringComparison.OrdinalIgnoreCase);
-                    int unlockedIdx = tail.LastIndexOf("cursor unlocked from current computer", StringComparison.OrdinalIgnoreCase);
-                    if (lockedIdx >= 0 || unlockedIdx >= 0)
-                    {
-                        bool locked = lockedIdx > unlockedIdx;
-                        DiagnosticsLog.Write("Beacon", $"Deskflow lockState={locked}");
-                        _onLockChanged(locked);
-                    }
-                }
-                catch
-                {
-                    // Ignore transient log read races.
-                }
-            });
         }
 
         private void StartPulseAt(int x, int y)
@@ -738,39 +544,16 @@ internal static class CursorBeacon
         {
             switch (m.Msg)
             {
-                case WM_APP_HOTKEY_M:
-                    DiagnosticsLog.Write("Beacon", "Hotkey Ctrl+Alt+M");
-                    ThreadPool.QueueUserWorkItem(_ => _onToggleMode());
+                case WM_APP_PULSE_LOCAL:
+                    HandlePulseLocal(center: false);
                     return;
 
-                case WM_APP_HOTKEY_F:
-                {
-                    long now = _clock.ElapsedMilliseconds;
-                    bool doubleTap = (now - _lastHotkeyFindMs) < 1200;
-                    _lastHotkeyFindMs = now;
-                    DiagnosticsLog.Write("Beacon", $"Hotkey Ctrl+Alt+F doubleTap={doubleTap}");
-                    HandleFind(doubleTap, forcePrimary: false);
-                    return;
-                }
-
-                case WM_APP_CHECK_LOCK:
-                    CheckLockFromLog();
+                case WM_APP_PULSE_CENTER:
+                    HandlePulseLocal(center: true);
                     return;
 
-                case WM_APP_REHOOK:
-                    InstallHook();
-                    return;
-
-                case WM_APP_FIND:
-                    HandleFind(center: false, forcePrimary: false);
-                    return;
-
-                case WM_APP_FIND_CENTER:
-                    HandleFind(center: true, forcePrimary: false);
-                    return;
-
-                case WM_APP_FORCE_PRIMARY:
-                    HandleFind(center: true, forcePrimary: true);
+                case WM_APP_PULSE_AT:
+                    StartPulseAt(unchecked((int)m.WParam.ToInt64()), unchecked((int)m.LParam.ToInt64()));
                     return;
 
                 case WM_APP_QUIT:

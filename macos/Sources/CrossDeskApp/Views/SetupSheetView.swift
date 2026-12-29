@@ -36,6 +36,13 @@ struct SetupSheetView: View {
         "python3 tools/crossdesk-pair.py init-mac && python3 tools/crossdesk-pair.py import-server CrossDeskServer.cer"
     }
 
+    private var sensitivityBinding: Binding<Double> {
+        Binding(
+            get: { min(2.0, max(0.5, draft.kvm.mouseSensitivity)) },
+            set: { draft.kvm.mouseSensitivity = (round($0 * 20) / 20) }
+        )
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             // Header
@@ -338,45 +345,62 @@ struct SetupSheetView: View {
         }
     }
 
-    // MARK: - KVM & Hotkeys Tab
+    // MARK: - Native KVM & Hotkeys Tab
     private var kvmTab: some View {
         VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: 8) {
-                sectionHeader(title: l10n.sectionDeskflowIdentity, color: macAccent)
+            VStack(alignment: .leading, spacing: 9) {
+                sectionHeader(title: l10n.sectionNativeKvm, color: macAccent)
 
-                formRow(label: l10n.fieldWinScreenName) {
-                    TextField("WinDesktop", text: $draft.kvm.windowsScreenName)
-                        .textFieldStyle(.roundedBorder)
+                VStack(alignment: .leading, spacing: 6) {
+                    Toggle(l10n.enableBuiltinKvmLabel, isOn: $draft.kvm.enabled)
+                        .toggleStyle(.checkbox)
+                        .controlSize(.small)
+                        .font(.system(size: 12))
+
+                    Toggle(l10n.clipboardSyncFullLabel, isOn: $draft.kvm.clipboardSync)
+                        .toggleStyle(.checkbox)
+                        .controlSize(.small)
+                        .font(.system(size: 12))
+
+                    Toggle(l10n.naturalScrollLabel, isOn: $draft.kvm.naturalScroll)
+                        .toggleStyle(.checkbox)
+                        .controlSize(.small)
+                        .font(.system(size: 12))
+
+                    Toggle(l10n.swapCtrlCmdLabel, isOn: $draft.kvm.swapMacCtrlCmd)
+                        .toggleStyle(.checkbox)
+                        .controlSize(.small)
+                        .font(.system(size: 12))
                 }
 
-                formRow(label: l10n.fieldMacScreenName) {
-                    TextField("MacBook", text: $draft.kvm.macScreenName)
-                        .textFieldStyle(.roundedBorder)
+                HStack(spacing: 8) {
+                    Text(l10n.mouseSensitivityLabel)
+                        .font(.system(size: 12))
+                        .foregroundStyle(CrossDeskTheme.secondary(scheme))
+                        .frame(width: 118, alignment: .leading)
+                    Slider(value: sensitivityBinding, in: 0.5...2.0, step: 0.05)
+                    Text(String(format: "%.2fx", sensitivityBinding.wrappedValue))
+                        .font(.system(size: 11.5, design: .monospaced))
+                        .monospacedDigit()
+                        .foregroundStyle(CrossDeskTheme.ink(scheme))
+                        .frame(width: 44, alignment: .trailing)
+                    Button("1.0x") {
+                        draft.kvm.mouseSensitivity = 1.0
+                    }
+                    .controlSize(.small)
                 }
 
                 HStack(spacing: 12) {
-                    formRow(label: l10n.fieldSwitchDelay, labelWidth: 118) {
-                        TextField("90", value: $draft.kvm.switchDelayMs, format: .number)
+                    formRow(label: l10n.fieldSwitchDelay, labelWidth: 138) {
+                        TextField("90", value: $draft.kvm.switchDelayMs, format: .number.grouping(.never))
                             .textFieldStyle(.roundedBorder)
                             .monospacedDigit()
                     }
                     formRow(label: l10n.fieldCornerSize, labelWidth: 118) {
-                        TextField("48", value: $draft.kvm.switchCornerSize, format: .number)
+                        TextField("48", value: $draft.kvm.switchCornerSize, format: .number.grouping(.never))
                             .textFieldStyle(.roundedBorder)
                             .monospacedDigit()
                     }
-                }
-
-                formRow(label: l10n.fieldDeskflowCorePath) {
-                    TextField("/Applications/Deskflow.app/Contents/MacOS/deskflow-core", text: $draft.kvm.deskflowCorePathMac)
-                        .textFieldStyle(.roundedBorder)
-                        .font(.system(size: 11.5, design: .monospaced))
-                }
-
-                formRow(label: l10n.fieldDeskflowConfigPath) {
-                    TextField("~/Library/Deskflow/Deskflow.conf", text: $draft.kvm.deskflowConfigPathMac)
-                        .textFieldStyle(.roundedBorder)
-                        .font(.system(size: 11.5, design: .monospaced))
                 }
             }
             .crossDeskCard(padding: 12, radius: 10)
@@ -384,10 +408,9 @@ struct SetupSheetView: View {
             VStack(alignment: .leading, spacing: 8) {
                 sectionHeader(title: l10n.sectionNetworkPorts, color: winAccent)
 
-                HStack(spacing: 10) {
+                HStack(spacing: 12) {
                     portField(title: l10n.fieldControlPort, value: $draft.network.controlPort)
                     portField(title: l10n.fieldDiscoveryPort, value: $draft.network.discoveryPort)
-                    portField(title: l10n.fieldDeskflowPort, value: $draft.network.deskflowPort)
                 }
 
                 Toggle(l10n.fieldPreferWired, isOn: $draft.network.preferWiredLan)
@@ -548,7 +571,7 @@ struct SetupSheetView: View {
                 .font(.system(size: 10.5))
                 .foregroundStyle(CrossDeskTheme.secondary(scheme))
                 .lineLimit(1)
-            TextField("24801", value: value, format: .number)
+            TextField("24801", value: value, format: .number.grouping(.never))
                 .textFieldStyle(.roundedBorder)
                 .monospacedDigit()
         }

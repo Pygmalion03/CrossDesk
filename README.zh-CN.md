@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="CrossDesk 跨屏桌面联动横幅" width="100%">
+  <img src="assets/banner.svg" alt="CrossDesk v2.0 跨屏桌面联动横幅" width="100%">
 </p>
 
 <p align="center">
@@ -16,13 +16,14 @@
   </a>
   <img src="https://img.shields.io/badge/macOS-14%2B%20SwiftUI-0A66C2" alt="macOS 14+ SwiftUI">
   <img src="https://img.shields.io/badge/Windows-10%2F11%20.NET%208-0D8A6A" alt="Windows 10/11 .NET 8">
+  <img src="https://img.shields.io/badge/Native%20KVM-Zero%20Deskflow-0A66C2" alt="内置原生 KVM 免装 Deskflow">
   <img src="https://img.shields.io/badge/Protocol-CrossDesk%2F2%20mTLS-111318" alt="CrossDesk/2 mTLS">
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-MIT-525B6B" alt="MIT 许可证">
   </a>
 </p>
 
-**CrossDesk（跨屏桌面联动）**通过本地局域网将 macOS 笔记本与 Windows 台式机融合成一套顺滑的多屏工作站。无需折腾不稳定的硬件 KVM 切换器、各响各的音箱音量，也不必在三块屏幕间反复寻找光标：一次点击或快捷键即可自动完成共享显示器 DDC/CI 信号源切换、双机主音量同步、48 kHz 分体立体声桥接以及 Deskflow 键鼠边缘比例重映射。
+**CrossDesk v2.0（跨屏桌面联动）**是一款 **100% 独立运行的双端原生多屏工作站联动工具**，通过本地局域网将 macOS 笔记本与 Windows 台式机融为一体。无需折腾不稳定的硬件 KVM 切换器、各响各的音箱音量，也无需额外安装任何第三方 KVM 软件：CrossDesk v2.0 **原生内置跨屏键鼠引擎与双向剪贴板同步**，所有切屏控制、48 kHz 分体立体声、鼠标位移、按键扫描码与剪贴板数据均复用同一条双向钉扎 mTLS 1.2 加密通道（`TCP :24801`），**彻底告别 Deskflow**。
 
 ---
 
@@ -35,7 +36,7 @@ CrossDesk 在 macOS 上采用原生 SwiftUI + AppKit 菜单栏面板打造，在
     <td width="50%" align="center">
       <img src="assets/screenshots/main-panel-light.png" alt="CrossDesk macOS 主控制面板（浅色模式）" width="100%">
       <br>
-      <sub><strong>主控制面板（浅色模式）</strong>：可视化桌面拓扑切换、统一主音量滑块、分体立体声路由与光标雷达。</sub>
+      <sub><strong>主控制面板（浅色模式）</strong>：可视化桌面拓扑切换、内置原生键鼠与剪贴板开关、统一主音量滑块、分体立体声路由与光标雷达。</sub>
     </td>
     <td width="50%" align="center">
       <img src="assets/screenshots/main-panel-dark.png" alt="CrossDesk macOS 主控制面板（深色模式）" width="100%">
@@ -48,7 +49,7 @@ CrossDesk 在 macOS 上采用原生 SwiftUI + AppKit 菜单栏面板打造，在
 <p align="center">
   <img src="assets/screenshots/setup-sheet-light.png" alt="CrossDesk 硬件配置与配对设置页" width="76%">
   <br>
-  <sub><strong>硬件配置与配对设置页</strong>：自动发现 Mac 与 Windows 显示器、DDC/CI 输入码及音频设备，一键将 <code>profile.json</code> 通过 mTLS 同步至 Windows。</sub>
+  <sub><strong>硬件配置与配对设置页</strong>：自动发现 Mac 与 Windows 显示器、DDC/CI 输入码及音频设备，配置原生 KVM 参数，并一键将 <code>profile.json</code> 通过 mTLS 同步至 Windows。</sub>
 </p>
 
 ---
@@ -57,11 +58,11 @@ CrossDesk 在 macOS 上采用原生 SwiftUI + AppKit 菜单栏面板打造，在
 
 | 核心能力 | 实现细节 |
 | --- | --- |
+| **内置原生 KVM 与双向剪贴板同步（v2.0）** | 彻底取代 Deskflow。Windows 端通过 Raw Input（`WM_INPUT`）与底层钩子采集无截断相对鼠标位移及 PS/2 Set 1 硬件扫描码，经由 `TCP :24801` 二进制 `-101` 帧实时推送至 macOS `CGEvent` 原生注入；按物理 `CGDirectDisplayID` 精确限位（MacBook 右边缘干净止停不误跳），并内置事件驱动抗回环双向剪贴板同步与防卡键 `ReleaseAll` 保护。 |
 | **一键跨机显示器切换** | 协同调度 Windows DDC/CI VCP `0x60` 信号源切换、Win32 显示器拓扑和 macOS CoreGraphics 显示器启停，在**日常三屏**与**Windows 双屏**之间一键丝滑切换。 |
 | **双向统一主音量同步** | 在 macOS CoreAudio 与 Windows WASAPI 之间实时双向同步系统音量与静音状态；Windows 接入耳机时自动暂停同步，互不干扰。 |
 | **mTLS 48 kHz 虚拟分体立体声** | 通过 Windows WASAPI 播放回环采集 48 kHz 16-bit 立体声 PCM，经双向证书钉扎 TLS 1.2 通道传输至 macOS，将左声道输出至共享显示器音箱、右声道输出至 MacBook 扬声器，支持随主音量自动补偿 dB、声道平衡、右声道增益以及 `24 / 48 / 96 ms` 缓冲调节。 |
-| **无弹窗 Deskflow 键鼠联动与动态边缘比例** | 自动托管无界面 `deskflow-core`，并根据 `macBuiltInLogicalHeight / sharedLogicalHeight` 动态计算跨屏边缘高度映射比例，在不同分辨率与尺寸的显示器之间实现自然的鼠标穿越。 |
-| **60 FPS 跨系统光标雷达（`Ctrl+Alt+F`）** | 无论光标当前位于 macOS 还是 Windows，均可触发高分屏 60 FPS 收缩雷达波纹定位；双击自动居中光标，`Ctrl+Alt+F10` 可一键将光标锁定在当前电脑。 |
+| **60 FPS 跨系统光标雷达（`Ctrl+Alt+F`）** | 无论光标当前位于 macOS 还是 Windows，均可触发高分屏 60 FPS 收缩雷达波纹定位；双击自动居中光标，`Ctrl+Alt+Home` 随时强制归位 Windows，`Ctrl+Alt+F10` 一键锁定光标在当前电脑。 |
 | **硬件解耦配置与 Windows 系统托盘** | 代码内零硬编码个人显示器型号或声卡名称。macOS 端通过 `'I'` 指令实时拉取 Windows 硬件能力，配置完成后以 `'J'` 指令热更新到 Windows 系统托盘端。 |
 
 ---
@@ -69,23 +70,22 @@ CrossDesk 在 macOS 上采用原生 SwiftUI + AppKit 菜单栏面板打造，在
 ## 系统架构
 
 <p align="center">
-  <img src="assets/architecture.svg" alt="CrossDesk 系统架构图" width="100%">
+  <img src="assets/architecture.svg" alt="CrossDesk v2.0 独立双端系统架构图" width="100%">
 </p>
 
 - **局域网发现（`UDP :24802`）**：仅在同一 RFC 1918 内网子网内收发 `CrossDesk/2?` / `CrossDesk/2!` 探测包，免去手动填写静态 IP。
-- **控制与音频通道（`TCP :24801`）**：基于双向钉扎 TLS 1.2+ 的持久连接，承载 48 kHz 立体声 PCM 音频帧（`n > 0`）、零分配紧凑状态/音量编码、`-100` JSON 硬件能力帧以及 `'J'` 实时配置推送。
-- **键鼠桥接（`TCP :24800`）**：自动维护开启 TLS 指纹校验的 Deskflow 服务端与客户端配置，随桌面模式即时生效。
+- **统一控制、音频、KVM 与剪贴板通道（`TCP :24801`）**：单一双向钉扎 TLS 1.2+ 持久连接，统一承载 48 kHz 立体声 PCM 音频帧（`n > 0`）、二进制原生 KVM 与剪贴板事件帧（`-101`，最大 256 KiB）、零分配紧凑状态/音量编码、`-100` JSON 硬件能力帧、`'R'`/`'C'`/`'N'` 回传控制命令以及 `'J'` 实时配置推送。**零 Deskflow、零 `:24800` 端口。**
 
-完整二进制帧格式与配置 Schema 请参阅 [`protocol/PROTOCOL.md`](protocol/PROTOCOL.md)。
+完整二进制帧格式、物理屏边缘拓扑规则与配置 Schema 请参阅 [`protocol/PROTOCOL.md`](protocol/PROTOCOL.md)。
 
 ---
 
 ## 快速开始
 
-### 环境要求
+### 环境要求（无需 Deskflow）
 
-- **macOS**：macOS 14+（Sonoma 或 Sequoia）、Xcode Command Line Tools（Swift 5.9+）、Python 3.10+，以及 [Deskflow](https://github.com/deskflow/deskflow)（用于键鼠联动）。
-- **Windows**：Windows 10/11（x64）、[.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)、已在 OSD 菜单中开启 DDC/CI 的共享显示器，以及 [Deskflow](https://github.com/deskflow/deskflow)（用于键鼠联动）。
+- **macOS**：macOS 14+（Sonoma 或 Sequoia，Apple Silicon 或 Intel）、Xcode Command Line Tools（Swift 5.9+）、Python 3.10+，并在**系统设置 > 隐私与安全性 > 辅助功能**中为 `CrossDesk.app` 开启权限以启用内置键鼠注入。无需安装 Deskflow 或任何第三方 KVM 软件。
+- **Windows**：Windows 10/11（x64）、[.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)（源码编译所需；Release 版本已内置独立单文件 `CrossDesk.exe`）以及已在 OSD 菜单中开启 DDC/CI 的共享显示器。无需安装 Deskflow 或任何第三方 KVM 软件。
 
 ### 1. 构建并安装 macOS 端
 
@@ -154,12 +154,13 @@ dotnet publish windows/src/CrossDesk.Windows/CrossDesk.Windows.csproj -c Release
 
 > **离线或测试环境**：可执行 `./tools/crossdesk-pair.py bundle-gen --out-dir ./pairing-bundle` 一键在指定目录生成完整的双端自签配对文件包。
 
-### 4. 首次运行硬件配置
+### 4. 首次运行硬件配置与辅助功能授权
 
 1. 启动 Windows 端 **CrossDesk**（常驻系统托盘）与 macOS 端 **CrossDesk.app**（菜单栏图标）。
-2. 在 macOS 面板点击右上角齿轮按钮打开**设置页**，应用会自动枚举本机与 Windows 端的显示器、DDC/CI 支持状态、音频设备及 Deskflow 屏幕名。
-3. 选择你的**共享显示器**、**Windows 主屏**、**Mac / Windows 对应的 DDC/CI 输入码**以及**音频输出设备**。
-4. 点击**保存并同步到 Windows**，配置会写入本地 `profile.json` 并通过 mTLS 即时同步至 Windows 端。
+2. 在 macOS 端若面板提示需要辅助功能权限，点击**打开系统设置**勾选 `CrossDesk.app`（如系统 TCC 需要重启生效，点击面板内的**重启**按钮即可立即启用内置原生 KVM）。
+3. 在 macOS 面板点击右上角齿轮按钮打开**设置页**，应用会自动枚举本机与 Windows 端的显示器、DDC/CI 支持状态与音频设备。
+4. 选择你的**共享显示器**、**Windows 主屏**、**Mac / Windows 对应的 DDC/CI 输入码**、**音频输出设备**，并按需调整**内置 KVM**选项（剪贴板同步、自然滚动、鼠标速度、边缘延迟、边角保护）。
+5. 点击**保存并同步到 Windows**，配置会写入本地 `profile.json` 并通过 mTLS 即时同步至 Windows 端。
 
 如需手动编辑或参考完整字段，请查看 [`protocol/profile.example.json`](protocol/profile.example.json)。
 
@@ -169,10 +170,11 @@ dotnet publish windows/src/CrossDesk.Windows/CrossDesk.Windows.csproj -c Release
 
 | 快捷键 | 功能说明 |
 | --- | --- |
-| `Ctrl+Alt+M` | 在**日常三屏**与**Windows 双屏**之间切换桌面模式 |
+| `Ctrl+Alt+M` | 在**日常三屏**与**Windows 双屏**之间切换桌面模式（切换前自动将光标安全归位 Windows） |
 | `Ctrl+Alt+F` | 在当前鼠标所在系统上触发 **60 FPS 光标雷达**高亮 |
 | `Ctrl+Alt+F ×2` | 400 ms 内双击：高亮并**将光标居中**到当前主显示器 |
-| `Ctrl+Alt+F10` | **锁定 / 解锁**光标在当前电脑（临时暂停 Deskflow 边缘跨屏） |
+| `Ctrl+Alt+Home` | **紧急强制归位**：立刻将光标拉回 Windows 主屏中心，并在 macOS 端释放所有按住的按键与鼠标键 |
+| `Ctrl+Alt+F10` | **锁定 / 解锁**光标在当前电脑（临时暂停内置 KVM 边缘跨屏） |
 
 ---
 
@@ -188,15 +190,16 @@ dotnet publish windows/src/CrossDesk.Windows/CrossDesk.Windows.csproj -c Release
 | HDMI 2 | `18` | `0x12` |
 | USB-C / DP Alt 模式 | `27` | `0x1B` |
 
-更多接口编码请参阅 [`protocol/PROTOCOL.md`](protocol/PROTOCOL.md#74-ddcci-vcp-0x60-input-source-codes)。
+更多接口编码请参阅 [`protocol/PROTOCOL.md`](protocol/PROTOCOL.md#84-ddcci-vcp-0x60-input-source-codes)。
 
 ---
 
 ## 安全与隐私模型
 
-- **双向钉扎 mTLS 1.2+**：双端严格按字节比对叶证书 DER 内容（`CrossDeskServer.cer` 与 `CrossDeskClient.cer`），并禁用外部网络证书链拉取。
-- **仅限 RFC 1918 私有局域网**：UDP 发现与 TCP 控制通道严格拒绝非内网地址（仅允许 `10.0.0.0/8`、`172.16.0.0/12`、`192.168.0.0/16`）。
-- **零云端中转、零遥测**：无需账号登录，不连接任何第三方服务器，不采集任何使用数据。
+- **单端口双向钉扎 mTLS 1.2+**：双端严格按字节比对叶证书 DER 内容（`CrossDeskServer.cer` 与 `CrossDeskClient.cer`），禁用外部网络证书链拉取。所有音频 PCM、鼠标位移、按键扫描码、剪贴板文本与控制指令均在此单一加密通道（`TCP :24801`）内传输。
+- **仅限 RFC 1918 私有局域网**：UDP 发现（`:24802`）与 TCP 统一会话（`:24801`）严格拒绝非内网地址（仅允许 `10.0.0.0/8`、`172.16.0.0/12`、`192.168.0.0/16`）。
+- **零云端中转、零遥测、零输入落盘**：无需账号登录，不连接任何第三方服务器，不记录按键与剪贴板历史。
+- **系统级防卡键与安全逃生机制**：永不拦截 `Ctrl+Alt+Delete` 与 `Win+L` 并立刻释放远控；按下 `Ctrl+Alt+Home`、锁屏、休眠或断网时自动在 macOS 端全量释放所有按住的按键与鼠标键。
 - **绝不访问麦克风**：Windows 音频转发仅使用播放端 WASAPI Render Loopback（`AUDCLNT_STREAMFLAGS_LOOPBACK`），不申请也不打开录音权限。
 - **仅属主可读的凭据存储**：macOS 端证书与 `profile.json` 严格使用 `0600` 权限保存；Windows 服务端私钥存于当前用户证书存储 `Cert:\CurrentUser\My`。
 

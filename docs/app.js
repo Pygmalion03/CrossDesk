@@ -3,7 +3,7 @@
 
   var TRANSLATIONS = {
     en: {
-      pageTitle: 'CrossDesk | One desk. Two OSes. Zero friction.',
+      pageTitle: 'CrossDesk 2.0 | One desk. Two OSes. Built-in native KVM.',
       'nav.topology': 'Topology',
       'nav.audio': 'Audio',
       'nav.nativeUi': 'Native UI',
@@ -11,30 +11,37 @@
       'nav.install': 'Install',
       'nav.github': 'GitHub',
       'hero.title': 'One desk. Two OSes. Zero friction.',
-      'hero.subtitle': 'Switch shared displays over DDC/CI, stream split-speaker stereo via mTLS, and steer macOS and Windows together.',
+      'hero.subtitle': 'CrossDesk v2.0 is a 100% standalone native app with built-in KVM, bidirectional clipboard sync, DDC/CI display switching, and split-speaker stereo over one mTLS port. Zero Deskflow required.',
       'hero.cta': 'Download & Setup',
       'sim.modeDaily': 'Daily 3-Screen',
       'sim.modeDual': 'Windows Dual-Screen',
       'sim.radarBtn': 'Trigger Cursor Radar (Ctrl+Alt+F)',
-      'sim.audioRouteKey': 'Audio path',
-      'sim.ddcKey': 'Hardware state',
+      'sim.kvmRouteKey': 'KVM & clipboard',
+      'sim.audioRouteKey': 'Audio & DDC/CI',
       'sim.focusPrefix': 'Active cursor: ',
+      'sim.focusHintSharedDaily': ' (right edge -> Windows Primary, left edge clamps)',
+      'sim.focusHintSharedDual': ' (native Windows dual-monitor)',
+      'sim.focusHintPrimaryDaily': ' (left -> Shared Mac, right -> MacBook)',
+      'sim.focusHintPrimaryDual': ' (left -> Win32 Dual, right -> MacBook)',
+      'sim.focusHintMacBook': ' (left -> Windows Primary, right edge clamps cleanly)',
       'sim.sharedMacOwner': 'macOS Extended',
       'sim.sharedWinOwner': 'Windows Extended (Left)',
       'sim.primaryOwner': 'Windows Primary',
       'sim.macbookOwner': 'macOS Host',
+      'sim.macbookEdgeLabel': 'Right Clamp',
       'sim.sharedMacAudio': 'Left Stereo (L)',
       'sim.sharedWinAudio': 'Direct DP Stereo',
-      'sim.primaryDailyAudio': 'WASAPI 48 kHz Capture',
-      'sim.primaryDualAudio': 'Direct Audio Handoff',
+      'sim.primaryDailyAudio': 'WASAPI + Raw Input',
+      'sim.primaryDualAudio': 'Direct DP + Raw Input',
       'sim.macbookDailyAudio': 'Right Stereo (R +6 dB)',
       'sim.macbookDualAudio': 'Local macOS Audio',
-      'sim.bridgeDaily': 'KVM Link',
+      'sim.bridgeDaily': 'Native KVM',
       'sim.bridgeDual': 'Win32 Native',
-      'sim.routeDaily': 'Windows WASAPI 48 kHz -> mTLS :24801 -> Split Stereo (Studio 27" L + MacBook R)',
-      'sim.routeDual': 'Windows Direct DisplayPort -> Studio 27" QHD Speakers (MacBook Local)',
-      'sim.stateDaily': 'DDC/CI VCP 0x60 = 0x12 · Unified Volume Sync',
-      'sim.stateDual': 'DDC/CI VCP 0x60 = 0x0F · Unified Volume Sync',
+      'sim.bridgeRight': 'mTLS :24801',
+      'sim.kvmRouteDaily': 'Built-In Native KVM over mTLS :24801 · Bidirectional Clipboard Sync · MacBook right edge clamps cleanly',
+      'sim.kvmRouteDual': 'Built-In Native KVM over mTLS :24801 · Bidirectional Clipboard Sync · Win32 Dual Left + MacBook Right',
+      'sim.audioRouteDaily': 'WASAPI 48 kHz -> Split Stereo (Studio 27" L + MacBook R) · VCP 0x60 = 0x12 · Ctrl+Alt+Home Escape',
+      'sim.audioRouteDual': 'Direct DP -> Studio 27" QHD Speakers · VCP 0x60 = 0x0F · Ctrl+Alt+Home Escape',
       'audio.title': 'Balanced stereo from two mismatched speakers',
       'audio.desc': 'CrossDesk captures 48 kHz Windows audio via event-driven WASAPI loopback, streams it over mTLS, and combines your left monitor speaker with the right MacBook speaker inside one CoreAudio aggregate stage.',
       'audio.stageLabel': 'Live acoustic field simulation',
@@ -53,40 +60,40 @@
       'audio.bufferLabel': 'Jitter buffer latency',
       'audio.panCenter': 'Center (0.00)',
       'nativeUi.title': 'Built natively in SwiftUI, never Electron',
-      'nativeUi.desc': 'CrossDesk runs as a lightweight macOS menu bar utility paired with a native Windows tray companion. Switch themes or inspect the hardware discovery sheet below.',
+      'nativeUi.desc': 'CrossDesk v2.0 runs as a standalone macOS menu bar utility paired with a native Windows tray companion. Switch themes or inspect the hardware discovery sheet below.',
       'nativeUi.tabLight': 'Light Popover',
       'nativeUi.tabDark': 'Dark Popover',
       'nativeUi.tabSetup': 'Setup Sheet',
       'nativeUi.f1Title': 'Silent menu bar resident',
-      'nativeUi.f1Desc': 'Stays out of your Dock and Cmd+Tab switcher while keeping layout toggles, volume sync, and cursor radar one click away.',
+      'nativeUi.f1Desc': 'Stays out of your Dock and Cmd+Tab switcher while keeping layout toggles, volume sync, clipboard sync, and cursor radar one click away.',
       'nativeUi.f2Title': 'Zero hardcoded displays',
       'nativeUi.f2Desc': 'Enumerates connected macOS and Windows monitors, VCP input codes, and audio devices into one portable profile.json file.',
-      'nativeUi.f3Title': 'Headless Deskflow host',
-      'nativeUi.f3Desc': 'Supervises deskflow-core directly as a background process with no stray windows and automatic proportional edge updates.',
-      'arch.title': 'Local network speed with pinned mutual TLS',
-      'arch.desc': 'Every display command, audio frame, and hardware profile travels strictly inside your RFC1918 local network over pinned X.509 certificates with zero cloud relay.',
-      'arch.p1Title': 'Pinned mTLS 1.2 authentication',
-      'arch.p1Desc': 'Windows and macOS verify mutually pinned certificates before exchanging control bytes or 48 kHz PCM audio on TCP port 24801. UDP discovery on 24802 is restricted to the local subnet.',
+      'nativeUi.f3Title': 'Built-in native KVM & clipboard',
+      'nativeUi.f3Desc': 'Windows Raw Input hooks and macOS CGEvent injection share mouse, keyboard, and clipboard over the same mTLS 1.2 channel with zero third-party KVM apps.',
+      'arch.title': 'One pinned mTLS channel for everything',
+      'arch.desc': 'Every display switch, 48 kHz stereo audio frame, mouse delta, scan code, and clipboard update travels strictly inside your RFC1918 local network over one pinned mTLS 1.2 connection with zero Deskflow and zero cloud relay.',
+      'arch.p1Title': 'Single-port pinned mTLS 1.2',
+      'arch.p1Desc': 'Windows and macOS verify mutually pinned X.509 certificates before exchanging audio PCM, binary KVM frames (-101), clipboard text, or JSON control on TCP port 24801. UDP discovery on 24802 stays strictly on the local subnet.',
       'arch.p2Title': 'Hardware-agnostic DeskProfile',
-      'arch.p2Desc': 'Monitor identifiers, DDC/CI VCP 0x60 codes, audio endpoints, and KVM screen names live in profile.json and sync from macOS to Windows in a single control frame.',
-      'arch.p3Title': 'Headless Deskflow KVM orchestration',
-      'arch.p3Desc': 'CrossDesk rewrites Deskflow screen links whenever the shared display changes ownership and reloads the KVM bridge without interrupting your workflow.',
-      'arch.p4Title': 'Native zero-Electron footprint',
-      'arch.p4Desc': 'Compiled SwiftUI, CoreGraphics, and CoreAudio on macOS paired with a native Windows system tray companion driving Win32 SetDisplayConfig, DDC/CI, and WASAPI.',
+      'arch.p2Desc': 'Monitor identifiers, DDC/CI VCP 0x60 codes, audio endpoints, and native KVM preferences live in profile.json and sync live from macOS to Windows in a single control frame.',
+      'arch.p3Title': 'Per-display native KVM & safety failsafes',
+      'arch.p3Desc': 'Windows Raw Input captures unclamped deltas and PS/2 Set 1 scan codes, macOS clamps outer CGDirectDisplayID boundaries cleanly, anti-echo clipboard stays in sync, and Ctrl+Alt+Home always returns focus to Windows.',
+      'arch.p4Title': '100% standalone native footprint',
+      'arch.p4Desc': 'Compiled SwiftUI, CoreGraphics, CoreAudio, and CGEvent on macOS paired with a native .NET 8 Windows tray companion driving SetDisplayConfig, DDC/CI, WASAPI, and Raw Input. Zero Electron, zero Deskflow.',
       'install.title': 'Build and pair in minutes',
-      'install.desc': 'Build native binaries on both machines, generate your local pinned certificates once, and complete hardware mapping inside the setup sheet.',
+      'install.desc': 'Build the standalone native binaries on both machines, generate your local pinned certificates once, and complete hardware mapping inside the setup sheet. No third-party KVM installation needed.',
       'install.tabMac': 'macOS Build & DMG',
       'install.tabWin': 'Windows Companion',
       'install.tabPair': 'Pair Both Machines',
       'install.copy': 'Copy commands',
       'install.copied': 'Copied',
-      'install.requirements': 'Requires macOS 13+ (Apple Silicon or Intel), Windows 10/11 with DDC/CI enabled on the shared monitor, and Deskflow installed on both hosts.',
-      'footer.tagline': 'Open-source macOS and Windows desktop orchestration',
+      'install.requirements': 'Requires macOS 14+ (Apple Silicon or Intel) with Accessibility permission granted to CrossDesk, and Windows 10/11 with DDC/CI enabled on the shared monitor. Zero third-party KVM or Deskflow required.',
+      'footer.tagline': 'Open-source standalone macOS and Windows desktop bridge',
       'footer.releases': 'Releases',
       'footer.top': 'Back to top'
     },
     zh: {
-      pageTitle: 'CrossDesk | 一张桌，双系统，丝滑联动。',
+      pageTitle: 'CrossDesk 2.0 | 一张桌，双系统，内置原生键鼠。',
       'nav.topology': '桌面拓扑',
       'nav.audio': '分体音频',
       'nav.nativeUi': '原生界面',
@@ -94,30 +101,37 @@
       'nav.install': '快速部署',
       'nav.github': 'GitHub',
       'hero.title': '一张桌，双系统，丝滑联动。',
-      'hero.subtitle': '经由 DDC/CI 切换共享显示器，通过 mTLS 输出分体立体声，将 macOS 与 Windows 合为一张桌面。',
+      'hero.subtitle': 'CrossDesk v2.0 是一款 100% 独立的原生双端应用：内置跨屏键鼠、双向剪贴板同步、DDC/CI 显示器切换与分体立体声，单端口 mTLS 1.2 直连，彻底免装 Deskflow。',
       'hero.cta': '下载与配置',
       'sim.modeDaily': '日常三屏',
       'sim.modeDual': 'Windows 双屏',
       'sim.radarBtn': '触发光标雷达 (Ctrl+Alt+F)',
-      'sim.audioRouteKey': '音频链路',
-      'sim.ddcKey': '硬件状态',
+      'sim.kvmRouteKey': '内置键鼠与剪贴板',
+      'sim.audioRouteKey': '音频与硬件状态',
       'sim.focusPrefix': '当前光标：',
+      'sim.focusHintSharedDaily': '（右边缘 -> Windows 主屏，左外缘自然限位）',
+      'sim.focusHintSharedDual': '（Windows 原生多屏扩展）',
+      'sim.focusHintPrimaryDaily': '（左 -> Mac 共享屏，右 -> MacBook）',
+      'sim.focusHintPrimaryDual': '（左 -> Windows 双屏，右 -> MacBook）',
+      'sim.focusHintMacBook': '（左 -> Windows 主屏，右边缘干净限位不误跳）',
       'sim.sharedMacOwner': 'macOS 扩展屏',
       'sim.sharedWinOwner': 'Windows 左侧扩展屏',
       'sim.primaryOwner': 'Windows 主屏',
       'sim.macbookOwner': 'macOS 主机',
+      'sim.macbookEdgeLabel': '右缘限位',
       'sim.sharedMacAudio': '左声道 (L)',
       'sim.sharedWinAudio': 'DP 直出立体声',
-      'sim.primaryDailyAudio': 'WASAPI 48 kHz 采集',
-      'sim.primaryDualAudio': '直出音频接管',
+      'sim.primaryDailyAudio': 'WASAPI + Raw Input',
+      'sim.primaryDualAudio': 'DP 直出 + Raw Input',
       'sim.macbookDailyAudio': '右声道 (R +6 dB)',
       'sim.macbookDualAudio': '仅 macOS 本地音频',
-      'sim.bridgeDaily': 'KVM 桥接',
+      'sim.bridgeDaily': '原生 KVM',
       'sim.bridgeDual': '原生扩展',
-      'sim.routeDaily': 'Windows WASAPI 48 kHz -> mTLS :24801 -> 分体立体声 (Studio 27" 左 + MacBook 右)',
-      'sim.routeDual': 'Windows DisplayPort 直出 -> Studio 27" QHD 扬声器 (MacBook 本地独立)',
-      'sim.stateDaily': 'DDC/CI VCP 0x60 = 0x12 · 统一音量同步中',
-      'sim.stateDual': 'DDC/CI VCP 0x60 = 0x0F · 统一音量同步中',
+      'sim.bridgeRight': 'mTLS :24801',
+      'sim.kvmRouteDaily': '内置原生 KVM 经由 mTLS :24801 直连 · 双向剪贴板同步 · MacBook 右边缘干净限位',
+      'sim.kvmRouteDual': '内置原生 KVM 经由 mTLS :24801 直连 · 双向剪贴板同步 · 左侧 Windows 双屏 + 右侧 MacBook',
+      'sim.audioRouteDaily': 'WASAPI 48 kHz -> 分体立体声 (Studio 27" 左 + MacBook 右) · VCP 0x60 = 0x12 · Ctrl+Alt+Home 一键归位',
+      'sim.audioRouteDual': 'DP 直出 -> Studio 27" QHD 扬声器 · VCP 0x60 = 0x0F · Ctrl+Alt+Home 一键归位',
       'audio.title': '左右异构扬声器，调出居中声场',
       'audio.desc': 'CrossDesk 通过事件驱动的 WASAPI 回环采集 48 kHz Windows 音频，经由 mTLS 传输至 macOS，将左侧外接显示器扬声器与右侧 MacBook 扬声器融合为单一 CoreAudio 聚合立体声场。',
       'audio.stageLabel': '实时声场与声道模拟',
@@ -136,35 +150,35 @@
       'audio.bufferLabel': '抖动缓冲延迟',
       'audio.panCenter': '居中 (0.00)',
       'nativeUi.title': '原生 SwiftUI 打造，拒绝 Electron 冗余',
-      'nativeUi.desc': 'CrossDesk 以极轻量的 macOS 菜单栏原生应用运行，搭配 Windows 系统托盘伴侣端。下方可切换浅色、深色面板与硬件向导视图。',
+      'nativeUi.desc': 'CrossDesk v2.0 以独立的 macOS 菜单栏原生应用运行，搭配轻量 Windows 系统托盘伴侣端。下方可切换浅色、深色面板与硬件向导视图。',
       'nativeUi.tabLight': '浅色主面板',
       'nativeUi.tabDark': '深色主面板',
       'nativeUi.tabSetup': '硬件向导',
       'nativeUi.f1Title': '常驻菜单栏，零打扰',
-      'nativeUi.f1Desc': '不占用程序坞与 Cmd+Tab 切换列表，一键完成屏幕归属切换、音量同步与光标定位。',
+      'nativeUi.f1Desc': '不占用程序坞与 Cmd+Tab 切换列表，一键完成屏幕归属切换、音量同步、剪贴板开关与光标定位。',
       'nativeUi.f2Title': '零硬件硬编码',
       'nativeUi.f2Desc': '自动枚举 macOS 与 Windows 的 EDID 显示器、DDC/CI 输入源与音频端点，统一保存至 profile.json。',
-      'nativeUi.f3Title': '无弹窗托管 Deskflow',
-      'nativeUi.f3Desc': '后台直接托管 deskflow-core 进程，无多余 GUI 弹窗，切换模式时自动重写比例跨屏边界。',
-      'arch.title': '纯局域网直连，双向证书固定校验',
-      'arch.desc': '所有切屏指令、音频帧与硬件配置均严格在 RFC1918 私有局域网内传输，通过双向固定 X.509 证书鉴权，无需任何云端中转。',
-      'arch.p1Title': '双向固定 mTLS 1.2 鉴权',
-      'arch.p1Desc': 'Windows 与 macOS 在 TCP 24801 建立会话前先校验证书指纹，UDP 24802 自动发现严格限定在同一局域网子网。',
+      'nativeUi.f3Title': '内置原生键鼠与双向剪贴板',
+      'nativeUi.f3Desc': 'Windows Raw Input 底层钩子与 macOS CGEvent 原生注入共用同一条 mTLS 1.2 通道，免装任何第三方 KVM 软件。',
+      'arch.title': '一条双向钉扎 mTLS 通道，承载全部联动',
+      'arch.desc': '所有切屏指令、48 kHz 立体声音频帧、鼠标位移、硬件扫描码与剪贴板文本均严格在 RFC1918 私有局域网内经由单一 mTLS 1.2 通道传输，零 Deskflow、零云端中转。',
+      'arch.p1Title': '单端口双向固定 mTLS 1.2',
+      'arch.p1Desc': 'Windows 与 macOS 在 TCP 24801 建立会话前先校验彼此叶证书，统一复用同一加密通道承载 PCM 音频、-101 二进制 KVM 帧与剪贴板同步，UDP 24802 仅用于同子网发现。',
       'arch.p2Title': '硬件无关的 DeskProfile 配置',
-      'arch.p2Desc': '显示器标识、DDC/CI VCP 0x60 输入代码、音频设备与 KVM 屏幕名均保存在 profile.json，可通过 J 指令帧同步至 Windows。',
-      'arch.p3Title': '无感重配 Deskflow 键鼠拓扑',
-      'arch.p3Desc': '共享显示器切换归属时，CrossDesk 自动更新屏幕邻接关系与 0..61% 边界映射并平滑重载服务。',
-      'arch.p4Title': '双端原生低占用实现',
-      'arch.p4Desc': 'macOS 端采用原生 SwiftUI、CoreGraphics 与 CoreAudio，Windows 端采用原生托盘伴侣驱动 SetDisplayConfig、DDC/CI 与 WASAPI。',
+      'arch.p2Desc': '显示器标识、DDC/CI VCP 0x60 输入代码、音频设备与原生 KVM 参数均保存在 profile.json，可通过 J 指令帧实时同步至 Windows。',
+      'arch.p3Title': '按物理屏限位的原生 KVM 与防卡键保护',
+      'arch.p3Desc': 'Windows Raw Input 采集无截断相对位移与 PS/2 Set 1 扫描码，macOS 按物理 CGDirectDisplayID 边界干净限位，抗回环剪贴板实时同步，Ctrl+Alt+Home 随时强制归位 Windows。',
+      'arch.p4Title': '100% 独立双端原生低占用实现',
+      'arch.p4Desc': 'macOS 端采用原生 SwiftUI、CoreGraphics、CoreAudio 与 CGEvent，Windows 端采用原生 .NET 8 托盘伴侣驱动 SetDisplayConfig、DDC/CI、WASAPI 与 Raw Input，零 Electron、零 Deskflow。',
       'install.title': '几分钟完成构建与双机配对',
-      'install.desc': '在双机分别构建原生程序，一次性生成本地双向证书，并在硬件向导中绑定您的显示器与音频端点。',
+      'install.desc': '在双机分别构建独立原生程序，一次性生成本地双向证书，并在硬件向导中绑定您的显示器与音频端点。无需安装任何第三方 KVM 软件。',
       'install.tabMac': 'macOS 构建与打包',
       'install.tabWin': 'Windows 伴侣端',
       'install.tabPair': '双机配对流程',
       'install.copy': '复制命令',
       'install.copied': '已复制',
-      'install.requirements': '需要 macOS 13+（Apple Silicon 或 Intel）、Windows 10/11 且共享显示器开启 DDC/CI，并在两台设备安装 Deskflow。',
-      'footer.tagline': '开源 macOS 与 Windows 双机桌面联动工具',
+      'install.requirements': '需要 macOS 14+（Apple Silicon 或 Intel，并在系统设置中授予 CrossDesk 辅助功能权限）与 Windows 10/11（共享显示器开启 DDC/CI）。100% 独立运行，无需安装 Deskflow 或第三方 KVM。',
+      'footer.tagline': '开源独立双端 macOS 与 Windows 桌面联动工具',
       'footer.releases': '版本发布',
       'footer.top': '回到顶部'
     }
@@ -295,12 +309,14 @@
   var sharedOwnerLabel = document.getElementById('sharedOwnerLabel');
   var primaryOwnerLabel = document.getElementById('primaryOwnerLabel');
   var macbookOwnerLabel = document.getElementById('macbookOwnerLabel');
+  var macbookEdgeLabel = document.getElementById('macbookEdgeLabel');
   var sharedAudioRole = document.getElementById('sharedAudioRole');
   var primaryAudioRole = document.getElementById('primaryAudioRole');
   var macbookAudioRole = document.getElementById('macbookAudioRole');
   var bridgeLeftLabel = document.getElementById('bridgeLeftLabel');
+  var bridgeRightLabel = document.getElementById('bridgeRightLabel');
+  var simKvmRouteVal = document.getElementById('simKvmRouteVal');
   var simAudioRouteVal = document.getElementById('simAudioRouteVal');
-  var simHardwareStateVal = document.getElementById('simHardwareStateVal');
   var simFocusDot = document.getElementById('simFocusDot');
   var simFocusText = document.getElementById('simFocusText');
   var radarTriggerBtn = document.getElementById('radarTriggerBtn');
@@ -329,6 +345,14 @@
     return state.deskMode === 'daily' ? 'mac' : 'win';
   }
 
+  function getFocusEdgeHint(displayKey, isDaily) {
+    if (displayKey === 'macbook') return t('sim.focusHintMacBook');
+    if (displayKey === 'shared') {
+      return isDaily ? t('sim.focusHintSharedDaily') : t('sim.focusHintSharedDual');
+    }
+    return isDaily ? t('sim.focusHintPrimaryDaily') : t('sim.focusHintPrimaryDual');
+  }
+
   function renderDeskSimulator() {
     var isDaily = state.deskMode === 'daily';
     if (deskSimulator) {
@@ -350,14 +374,16 @@
     if (sharedOwnerLabel) sharedOwnerLabel.textContent = isDaily ? t('sim.sharedMacOwner') : t('sim.sharedWinOwner');
     if (primaryOwnerLabel) primaryOwnerLabel.textContent = t('sim.primaryOwner');
     if (macbookOwnerLabel) macbookOwnerLabel.textContent = t('sim.macbookOwner');
+    if (macbookEdgeLabel) macbookEdgeLabel.textContent = t('sim.macbookEdgeLabel');
 
     if (sharedAudioRole) sharedAudioRole.textContent = isDaily ? t('sim.sharedMacAudio') : t('sim.sharedWinAudio');
     if (primaryAudioRole) primaryAudioRole.textContent = isDaily ? t('sim.primaryDailyAudio') : t('sim.primaryDualAudio');
     if (macbookAudioRole) macbookAudioRole.textContent = isDaily ? t('sim.macbookDailyAudio') : t('sim.macbookDualAudio');
 
     if (bridgeLeftLabel) bridgeLeftLabel.textContent = isDaily ? t('sim.bridgeDaily') : t('sim.bridgeDual');
-    if (simAudioRouteVal) simAudioRouteVal.textContent = isDaily ? t('sim.routeDaily') : t('sim.routeDual');
-    if (simHardwareStateVal) simHardwareStateVal.textContent = isDaily ? t('sim.stateDaily') : t('sim.stateDual');
+    if (bridgeRightLabel) bridgeRightLabel.textContent = t('sim.bridgeRight');
+    if (simKvmRouteVal) simKvmRouteVal.textContent = isDaily ? t('sim.kvmRouteDaily') : t('sim.kvmRouteDual');
+    if (simAudioRouteVal) simAudioRouteVal.textContent = isDaily ? t('sim.audioRouteDaily') : t('sim.audioRouteDual');
 
     Object.keys(displayMap).forEach(function (key) {
       var entry = displayMap[key];
@@ -372,7 +398,7 @@
       simFocusDot.classList.toggle('is-win', focusOs === 'win');
     }
     if (simFocusText) {
-      simFocusText.textContent = t('sim.focusPrefix') + DISPLAY_NAMES[state.focusedDisplay];
+      simFocusText.textContent = t('sim.focusPrefix') + DISPLAY_NAMES[state.focusedDisplay] + getFocusEdgeHint(state.focusedDisplay, isDaily);
     }
   }
 
@@ -419,6 +445,11 @@
       event.preventDefault();
       state.deskMode = state.deskMode === 'daily' ? 'dual' : 'daily';
       renderDeskSimulator();
+    } else if (event.ctrlKey && event.altKey && event.key === 'Home') {
+      event.preventDefault();
+      state.focusedDisplay = 'primary';
+      renderDeskSimulator();
+      triggerCursorRadar('primary');
     }
   });
 

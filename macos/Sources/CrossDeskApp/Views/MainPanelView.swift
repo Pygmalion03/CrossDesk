@@ -46,6 +46,12 @@ struct MainPanelView: View {
         return controller.paired ? l10n.statusConnected : controller.link
     }
 
+    private var kvmBadgeColor: Color {
+        if controller.link == l10n.statusConnected { return winAccent }
+        if controller.link == l10n.statusNeedsAccessibility { return amber }
+        return CrossDeskTheme.secondary(scheme)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 11) {
             topBar
@@ -147,26 +153,38 @@ struct MainPanelView: View {
 
     // MARK: - Accessibility Banner
     private var accessibilityBanner: some View {
-        HStack(spacing: 10) {
+        HStack(alignment: .top, spacing: 10) {
             Image(systemName: "exclamationmark.shield.fill")
                 .font(.system(size: 17))
                 .foregroundStyle(amber)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(l10n.axTitle)
-                    .font(.system(size: 12.5, weight: .semibold))
-                    .foregroundStyle(CrossDeskTheme.ink(scheme))
-                Text(l10n.axBody)
-                    .font(.system(size: 11))
-                    .foregroundStyle(CrossDeskTheme.secondary(scheme))
-                    .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 2)
+            VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(l10n.axTitle)
+                        .font(.system(size: 12.5, weight: .semibold))
+                        .foregroundStyle(CrossDeskTheme.ink(scheme))
+                    Text(l10n.axBody)
+                        .font(.system(size: 11))
+                        .foregroundStyle(CrossDeskTheme.secondary(scheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                HStack(spacing: 8) {
+                    Button(l10n.axButton) {
+                        controller.requestAccessibility()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(amber)
+                    .controlSize(.small)
+
+                    Button(l10n.restartShortButton) {
+                        controller.relaunchApp()
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                }
             }
-            Spacer(minLength: 6)
-            Button(l10n.axButton) {
-                controller.requestAccessibility()
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(amber)
-            .controlSize(.small)
+            Spacer(minLength: 0)
         }
         .padding(10)
         .background(amber.opacity(scheme == .dark ? 0.16 : 0.10), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
@@ -273,7 +291,10 @@ struct MainPanelView: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack {
-                statusBadge(active: controller.connected || controller.direct, text: controller.label)
+                statusBadge(
+                    color: (controller.connected || controller.direct) ? winAccent : CrossDeskTheme.secondary(scheme),
+                    text: controller.label
+                )
                 Spacer()
                 Button(controller.testing ? l10n.testingStereoButton : l10n.testStereoButton) {
                     controller.playStereoTest()
@@ -356,7 +377,7 @@ struct MainPanelView: View {
         .crossDeskCard(padding: 13, radius: 11)
     }
 
-    // MARK: - KVM & Cursor Radar
+    // MARK: - Built-in KVM, Clipboard & Cursor Radar
     private var kvmRadarSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
@@ -367,8 +388,9 @@ struct MainPanelView: View {
                 Text(l10n.kvmHeading)
                     .font(.system(size: 13.5, weight: .semibold))
                     .foregroundStyle(CrossDeskTheme.ink(scheme))
-                statusBadge(active: controller.link == l10n.statusConnected, text: controller.link)
-                Spacer()
+                    .layoutPriority(1)
+                statusBadge(color: kvmBadgeColor, text: controller.link)
+                Spacer(minLength: 4)
                 Button(l10n.findCursorButton) {
                     controller.findCursor(centerPrimary: false)
                 }
@@ -396,12 +418,19 @@ struct MainPanelView: View {
                 .background(amber.opacity(scheme == .dark ? 0.16 : 0.10), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
             }
 
-            HStack {
-                Toggle(l10n.swapCtrlCmdLabel, isOn: $controller.swapMacCmd)
+            HStack(spacing: 14) {
+                Toggle(l10n.clipboardSyncLabel, isOn: $controller.clipboardSync)
                     .toggleStyle(.checkbox)
                     .controlSize(.small)
                     .font(.system(size: 11.5))
+
+                Toggle(l10n.swapCtrlCmdShortLabel, isOn: $controller.swapMacCmd)
+                    .toggleStyle(.checkbox)
+                    .controlSize(.small)
+                    .font(.system(size: 11.5))
+
                 Spacer()
+
                 Button(l10n.centerPrimaryButton) {
                     controller.findCursor(centerPrimary: true)
                 }
@@ -411,10 +440,10 @@ struct MainPanelView: View {
             }
 
             Text(l10n.shortcutLegend)
-                .font(.system(size: 10.5, design: .monospaced))
+                .font(.system(size: 10.5))
                 .foregroundStyle(CrossDeskTheme.secondary(scheme))
                 .lineLimit(1)
-                .truncationMode(.tail)
+                .minimumScaleFactor(0.85)
         }
         .crossDeskCard(padding: 13, radius: 11)
     }
@@ -452,7 +481,7 @@ struct MainPanelView: View {
 
             Text(
                 controller.loginNote.isEmpty
-                    ? (controller.axTrusted ? l10n.footerHeadlessActive : l10n.footerStandardNote)
+                    ? (controller.axTrusted && controller.wantKeys ? l10n.footerNativeActive : l10n.footerStandardNote)
                     : controller.loginNote
             )
             .font(.system(size: 10.5))
@@ -462,15 +491,16 @@ struct MainPanelView: View {
         .padding(.horizontal, 2)
     }
 
-    private func statusBadge(active: Bool, text: String) -> some View {
+    private func statusBadge(color: Color, text: String) -> some View {
         HStack(spacing: 5) {
             Circle()
-                .fill(active ? winAccent : CrossDeskTheme.secondary(scheme))
+                .fill(color)
                 .frame(width: 6.5, height: 6.5)
             Text(text)
                 .font(.system(size: 11.5, weight: .medium))
                 .foregroundStyle(CrossDeskTheme.secondary(scheme))
                 .lineLimit(1)
+                .truncationMode(.tail)
         }
     }
 }

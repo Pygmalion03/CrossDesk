@@ -28,8 +28,9 @@ final class NativeLink {
     let mix = PCMBuffer()
     var onControlCode: ((Int) -> Void)?
     var onJSONControl: ((Data) -> Void)?
+    var onKvmEvent: ((KvmEvent) -> Void)?
 
-    private let io = DispatchQueue(label: "dev.crossdesk.link", qos: .userInitiated)
+    private let io = DispatchQueue(label: "dev.crossdesk.link", qos: .userInteractive)
     private var connection: NWConnection?
     private var cachedParams: NWParameters?
     private var cachedPairingDir: URL?
@@ -166,7 +167,7 @@ final class NativeLink {
     }
 
     private func read(_ c: NWConnection) {
-        c.receive(minimumIncompleteLength: 1, maximumLength: 16388) { [weak self] chunk, _, _, _ in
+        c.receive(minimumIncompleteLength: 1, maximumLength: 65536) { [weak self] chunk, _, _, _ in
             guard let self = self else { return }
             guard let chunk = chunk, !chunk.isEmpty else {
                 self.disconnected(c)
@@ -196,6 +197,13 @@ final class NativeLink {
                         DispatchQueue.main.async {
                             guard self.connection === c else { return }
                             self.onJSONControl?(jsonData)
+                        }
+                    case .kvmEvent(let payload):
+                        if let event = try? KvmEvent.decode(from: payload) {
+                            DispatchQueue.main.async {
+                                guard self.connection === c else { return }
+                                self.onKvmEvent?(event)
+                            }
                         }
                     }
                 }

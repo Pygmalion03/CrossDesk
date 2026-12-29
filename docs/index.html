@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CrossDesk | One desk. Two OSes. Zero friction.</title>
-  <meta name="description" content="One-click multi-monitor DDC/CI switching, unified volume, split-speaker 48 kHz stereo over mTLS, and headless KVM bridging macOS and Windows.">
+  <title>CrossDesk 2.0 | One desk. Two OSes. Built-in native KVM.</title>
+  <meta name="description" content="Standalone macOS and Windows desktop bridge with built-in native KVM, bidirectional clipboard sync, DDC/CI display switching, and 48 kHz split-speaker stereo over one mTLS 1.2 channel. Zero Deskflow required.">
   <meta name="theme-color" content="#F5F6F8">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -68,7 +68,7 @@
     <section class="hero" id="topology">
       <div class="hero-copy">
         <h1 class="hero-title" data-i18n="hero.title">One desk. Two OSes. Zero friction.</h1>
-        <p class="hero-subtitle" data-i18n="hero.subtitle">Switch shared displays over DDC/CI, stream split-speaker stereo via mTLS, and steer macOS and Windows together.</p>
+        <p class="hero-subtitle" data-i18n="hero.subtitle">CrossDesk v2.0 is a 100% standalone native app with built-in KVM, bidirectional clipboard sync, DDC/CI display switching, and split-speaker stereo over one mTLS port. Zero Deskflow required.</p>
         <div class="hero-cta-wrap">
           <a href="#install" class="btn-primary" data-i18n="hero.cta">Download &amp; Setup</a>
         </div>
@@ -105,6 +105,7 @@
               <span class="display-bezel">
                 <span class="display-glass">
                   <span class="ownership-bar" id="sharedBar"></span>
+                  <span class="edge-clamp-line edge-clamp-left" aria-hidden="true"></span>
                   <span class="display-top-row">
                     <span class="display-name">Studio 27&quot; QHD</span>
                     <span class="display-input mono" id="sharedInputCode">HDMI 2 (0x12)</span>
@@ -147,7 +148,7 @@
                 <polygon class="bridge-arrow-right" points="52,18 60,24 52,30"/>
               </svg>
             </div>
-            <span class="bridge-label mono" id="bridgeLeftLabel">KVM Link</span>
+            <span class="bridge-label mono" id="bridgeLeftLabel">Native KVM</span>
           </div>
 
           <!-- Center Monitor: Windows Primary ProDisplay 27" 4K -->
@@ -167,7 +168,7 @@
                   </span>
                   <span class="display-footer-row">
                     <span class="mono">3840 × 2160</span>
-                    <span class="display-audio-role" id="primaryAudioRole">WASAPI 48 kHz Capture</span>
+                    <span class="display-audio-role" id="primaryAudioRole">WASAPI + Raw Input</span>
                   </span>
                   <span class="cursor-indicator is-visible" id="cursorPrimary" aria-hidden="true">
                     <svg viewBox="0 0 20 20" width="18" height="18" fill="none">
@@ -189,11 +190,12 @@
             </div>
           </div>
 
-          <!-- Bridge 2: Center <-> MacBook (Proportional 0..61% mapping) -->
-          <div class="bridge-column bridge-proportional" id="bridgeRight" aria-label="Center to MacBook proportional 0 to 61 percent crossing bridge">
-            <div class="proportional-bracket" aria-hidden="true">
-              <span class="bracket-deadzone"></span>
-              <span class="bracket-active-band"></span>
+          <!-- Bridge 2: Center <-> MacBook (Per-Display Native KVM Edge + Corner Guard) -->
+          <div class="bridge-column bridge-native-kvm" id="bridgeRight" aria-label="Center to MacBook native KVM edge crossing bridge">
+            <div class="edge-guard-bar" aria-hidden="true">
+              <span class="guard-corner"></span>
+              <span class="guard-active"></span>
+              <span class="guard-corner"></span>
             </div>
             <div class="bridge-line-wrap">
               <svg class="bridge-svg" viewBox="0 0 64 48" width="64" height="48" fill="none" aria-hidden="true">
@@ -202,25 +204,26 @@
                 <polygon class="bridge-arrow-right" points="52,18 60,24 52,30"/>
               </svg>
             </div>
-            <span class="bridge-label mono">0..61%</span>
+            <span class="bridge-label mono" id="bridgeRightLabel">mTLS :24801</span>
           </div>
 
-          <!-- Right Laptop: MacBook Built-in -->
+          <!-- Right Laptop: MacBook Built-in (Right outer edge clamps cleanly) -->
           <div class="monitor-slot monitor-laptop">
             <button type="button" class="hardware-display is-mac is-laptop" id="displayMacBook" data-display="macbook" aria-label="Focus MacBook built-in display">
               <span class="display-bezel">
                 <span class="display-glass">
                   <span class="ownership-bar"></span>
+                  <span class="edge-clamp-line edge-clamp-right" aria-hidden="true"></span>
                   <span class="display-top-row">
                     <span class="display-name">MacBook</span>
-                    <span class="display-input mono">Built-in</span>
+                    <span class="display-input mono" id="macbookEdgeLabel">Right Clamp</span>
                   </span>
                   <span class="display-owner" id="macbookOwnerLabel">macOS Host</span>
                   <span class="display-wireframe wire-compact">
                     <span class="wire-block wire-full"></span>
                   </span>
                   <span class="display-footer-row">
-                    <span class="mono">900pt</span>
+                    <span class="mono">CGDisplayID</span>
                     <span class="display-audio-role" id="macbookAudioRole">Right Stereo (R +6 dB)</span>
                   </span>
                   <span class="cursor-indicator" id="cursorMacBook" aria-hidden="true">
@@ -243,15 +246,15 @@
           </div>
         </div>
 
-        <!-- Live Audio & Hardware Routing Strip -->
+        <!-- Live Native KVM, Clipboard, and Audio Routing Strip -->
         <div class="sim-routing-strip">
           <div class="routing-item">
-            <span class="routing-key" data-i18n="sim.audioRouteKey">Audio path</span>
-            <span class="routing-val mono" id="simAudioRouteVal">Windows WASAPI 48 kHz -&gt; mTLS :24801 -&gt; Split Stereo (Studio 27&quot; L + MacBook R)</span>
+            <span class="routing-key" data-i18n="sim.kvmRouteKey">KVM &amp; clipboard</span>
+            <span class="routing-val mono" id="simKvmRouteVal">Built-In Native KVM over mTLS :24801 · Bidirectional Clipboard Sync · MacBook right edge clamps cleanly</span>
           </div>
           <div class="routing-item routing-item-end">
-            <span class="routing-key" data-i18n="sim.ddcKey">Hardware state</span>
-            <span class="routing-val mono" id="simHardwareStateVal">DDC/CI VCP 0x60 = 0x12 · Unified Volume Sync</span>
+            <span class="routing-key" data-i18n="sim.audioRouteKey">Audio &amp; DDC/CI</span>
+            <span class="routing-val mono" id="simAudioRouteVal">WASAPI 48 kHz -&gt; Split Stereo (Studio 27&quot; L + MacBook R) · VCP 0x60 = 0x12</span>
           </div>
         </div>
       </div>
@@ -386,7 +389,7 @@
         <div class="section-head section-head-split">
           <div>
             <h2 class="section-title" data-i18n="nativeUi.title">Built natively in SwiftUI, never Electron</h2>
-            <p class="section-desc" data-i18n="nativeUi.desc">CrossDesk runs as a lightweight macOS menu bar utility paired with a native Windows tray companion. Switch themes or inspect the hardware discovery sheet below.</p>
+            <p class="section-desc" data-i18n="nativeUi.desc">CrossDesk v2.0 runs as a standalone macOS menu bar utility paired with a native Windows tray companion. Switch themes or inspect the hardware discovery sheet below.</p>
           </div>
           <div class="segmented-control" role="tablist" aria-label="Native macOS screenshot views">
             <button type="button" class="seg-btn is-active" role="tab" aria-selected="true" data-shot-view="light" data-i18n="nativeUi.tabLight">Light Popover</button>
@@ -403,7 +406,7 @@
               <span class="menubar-app">CrossDesk</span>
               <span class="menubar-item">Topology</span>
               <span class="menubar-item">Audio</span>
-              <span class="menubar-item">Window</span>
+              <span class="menubar-item">KVM</span>
             </div>
             <div class="menubar-right">
               <span class="menubar-tray-active">
@@ -423,7 +426,7 @@
               hidden
             >
 
-            <!-- Graceful Zero-Broken-Image Architectural SwiftUI Preview (visible automatically until PNGs are captured) -->
+            <!-- Graceful Zero-Broken-Image Architectural SwiftUI Preview (visible automatically until PNGs load) -->
             <div class="native-fallback" id="nativeFallback" aria-label="Native SwiftUI interface preview">
               <!-- Popover Mockup (Light + Dark modes) -->
               <div class="swift-popover" id="fallbackPopover">
@@ -431,8 +434,8 @@
                   <div class="sp-brand">
                     <img src="assets/icon.svg" alt="" width="24" height="24">
                     <div>
-                      <div class="sp-title">CrossDesk</div>
-                      <div class="sp-sub mono">WinDesktop · mTLS :24801</div>
+                      <div class="sp-title">CrossDesk 2.0</div>
+                      <div class="sp-sub mono">Built-In KVM · mTLS :24801</div>
                     </div>
                   </div>
                   <span class="sp-status-text"><span class="os-dot is-win"></span>Connected</span>
@@ -449,7 +452,7 @@
                   <div class="sp-mini-desks">
                     <div class="sp-mini-screen is-mac"><span>Studio 27&quot;</span><span class="mono">0x12</span></div>
                     <div class="sp-mini-screen is-win"><span>ProDisplay 4K</span><span class="mono">Win</span></div>
-                    <div class="sp-mini-screen is-mac"><span>MacBook</span><span class="mono">0..61%</span></div>
+                    <div class="sp-mini-screen is-mac"><span>MacBook</span><span class="mono">Clamp</span></div>
                   </div>
                 </div>
 
@@ -469,7 +472,7 @@
                 <div class="sp-divider"></div>
 
                 <div class="sp-footer-row">
-                  <span>Cursor Radar (Ctrl+Alt+F)</span>
+                  <span>Native KVM &amp; Clipboard</span>
                   <span>Hardware Setup...</span>
                 </div>
               </div>
@@ -479,7 +482,7 @@
                 <div class="sp-head">
                   <div>
                     <div class="sp-title">Hardware &amp; DeskProfile Setup</div>
-                    <div class="sp-sub">Auto-detected EDID displays, DDC/CI VCP 0x60 inputs, and WASAPI endpoints</div>
+                    <div class="sp-sub">Auto-detected EDID displays, DDC/CI VCP 0x60 inputs, WASAPI endpoints, and native KVM</div>
                   </div>
                 </div>
                 <div class="sp-divider"></div>
@@ -501,8 +504,8 @@
                     <span class="sheet-val mono">ProDisplay 27&quot; 4K (48 kHz Stereo)</span>
                   </div>
                   <div class="sheet-row">
-                    <span class="sheet-key">Deskflow screens</span>
-                    <span class="sheet-val mono">WinDesktop &lt;-&gt; MacBook (0..61%)</span>
+                    <span class="sheet-key">Built-in native KVM</span>
+                    <span class="sheet-val mono">Enabled · Clipboard Sync · Delay 90 ms · Corner 48 px</span>
                   </div>
                 </div>
               </div>
@@ -513,15 +516,15 @@
         <div class="pillars-row-3">
           <div class="pillar-item">
             <h3 class="pillar-title" data-i18n="nativeUi.f1Title">Silent menu bar resident</h3>
-            <p class="pillar-body" data-i18n="nativeUi.f1Desc">Stays out of your Dock and Cmd+Tab switcher while keeping layout toggles, volume sync, and cursor radar one click away.</p>
+            <p class="pillar-body" data-i18n="nativeUi.f1Desc">Stays out of your Dock and Cmd+Tab switcher while keeping layout toggles, volume sync, clipboard sync, and cursor radar one click away.</p>
           </div>
           <div class="pillar-item">
             <h3 class="pillar-title" data-i18n="nativeUi.f2Title">Zero hardcoded displays</h3>
             <p class="pillar-body" data-i18n="nativeUi.f2Desc">Enumerates connected macOS and Windows monitors, VCP input codes, and audio devices into one portable profile.json file.</p>
           </div>
           <div class="pillar-item">
-            <h3 class="pillar-title" data-i18n="nativeUi.f3Title">Headless Deskflow host</h3>
-            <p class="pillar-body" data-i18n="nativeUi.f3Desc">Supervises deskflow-core directly as a background process with no stray windows and automatic proportional edge updates.</p>
+            <h3 class="pillar-title" data-i18n="nativeUi.f3Title">Built-in native KVM &amp; clipboard</h3>
+            <p class="pillar-body" data-i18n="nativeUi.f3Desc">Windows Raw Input hooks and macOS CGEvent injection share mouse, keyboard, and clipboard over the same mTLS 1.2 channel with zero third-party KVM apps.</p>
           </div>
         </div>
       </div>
@@ -531,30 +534,30 @@
     <section class="section" id="architecture">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title" data-i18n="arch.title">Local network speed with pinned mutual TLS</h2>
-          <p class="section-desc" data-i18n="arch.desc">Every display command, audio frame, and hardware profile travels strictly inside your RFC1918 local network over pinned X.509 certificates with zero cloud relay.</p>
+          <h2 class="section-title" data-i18n="arch.title">One pinned mTLS channel for everything</h2>
+          <p class="section-desc" data-i18n="arch.desc">Every display switch, 48 kHz stereo audio frame, mouse delta, scan code, and clipboard update travels strictly inside your RFC1918 local network over one pinned mTLS 1.2 connection with zero Deskflow and zero cloud relay.</p>
         </div>
 
         <figure class="arch-figure">
-          <img src="assets/architecture.svg" alt="CrossDesk Hardware and Mutual-TLS 1.2 Protocol Architecture diagram showing MacBook, mTLS LAN ports 24801, 24802, and 24800, and Windows PC" width="1100" height="540">
+          <img src="assets/architecture.svg" alt="CrossDesk v2.0 Standalone Hardware and Single-Channel Mutual-TLS 1.2 Architecture diagram showing MacBook, unified mTLS LAN TCP port 24801 and UDP discovery port 24802 with zero Deskflow, and Windows PC" width="1100" height="540">
         </figure>
 
         <div class="arch-pillars-grid">
           <div class="arch-pillar">
-            <h3 class="pillar-title" data-i18n="arch.p1Title">Pinned mTLS 1.2 authentication</h3>
-            <p class="pillar-body" data-i18n="arch.p1Desc">Windows and macOS verify mutually pinned certificates before exchanging control bytes or 48 kHz PCM audio on TCP port 24801. UDP discovery on 24802 is restricted to the local subnet.</p>
+            <h3 class="pillar-title" data-i18n="arch.p1Title">Single-port pinned mTLS 1.2</h3>
+            <p class="pillar-body" data-i18n="arch.p1Desc">Windows and macOS verify mutually pinned X.509 certificates before exchanging audio PCM, binary KVM frames (-101), clipboard text, or JSON control on TCP port 24801. UDP discovery on 24802 stays strictly on the local subnet.</p>
           </div>
           <div class="arch-pillar">
             <h3 class="pillar-title" data-i18n="arch.p2Title">Hardware-agnostic DeskProfile</h3>
-            <p class="pillar-body" data-i18n="arch.p2Desc">Monitor identifiers, DDC/CI VCP 0x60 codes, audio endpoints, and KVM screen names live in profile.json and sync from macOS to Windows in a single control frame.</p>
+            <p class="pillar-body" data-i18n="arch.p2Desc">Monitor identifiers, DDC/CI VCP 0x60 codes, audio endpoints, and native KVM preferences live in profile.json and sync live from macOS to Windows in a single control frame.</p>
           </div>
           <div class="arch-pillar">
-            <h3 class="pillar-title" data-i18n="arch.p3Title">Headless Deskflow KVM orchestration</h3>
-            <p class="pillar-body" data-i18n="arch.p3Desc">CrossDesk rewrites Deskflow screen links whenever the shared display changes ownership and reloads the KVM bridge without interrupting your workflow.</p>
+            <h3 class="pillar-title" data-i18n="arch.p3Title">Per-display native KVM &amp; safety failsafes</h3>
+            <p class="pillar-body" data-i18n="arch.p3Desc">Windows Raw Input captures unclamped deltas and PS/2 Set 1 scan codes, macOS clamps outer CGDirectDisplayID boundaries cleanly, anti-echo clipboard stays in sync, and Ctrl+Alt+Home always returns focus to Windows.</p>
           </div>
           <div class="arch-pillar">
-            <h3 class="pillar-title" data-i18n="arch.p4Title">Native zero-Electron footprint</h3>
-            <p class="pillar-body" data-i18n="arch.p4Desc">Compiled SwiftUI, CoreGraphics, and CoreAudio on macOS paired with a native Windows system tray companion driving Win32 SetDisplayConfig, DDC/CI, and WASAPI.</p>
+            <h3 class="pillar-title" data-i18n="arch.p4Title">100% standalone native footprint</h3>
+            <p class="pillar-body" data-i18n="arch.p4Desc">Compiled SwiftUI, CoreGraphics, CoreAudio, and CGEvent on macOS paired with a native .NET 8 Windows tray companion driving SetDisplayConfig, DDC/CI, WASAPI, and Raw Input. Zero Electron, zero Deskflow.</p>
           </div>
         </div>
       </div>
@@ -565,7 +568,7 @@
       <div class="container">
         <div class="section-head">
           <h2 class="section-title" data-i18n="install.title">Build and pair in minutes</h2>
-          <p class="section-desc" data-i18n="install.desc">Build native binaries on both machines, generate your local pinned certificates once, and complete hardware mapping inside the setup sheet.</p>
+          <p class="section-desc" data-i18n="install.desc">Build the standalone native binaries on both machines, generate your local pinned certificates once, and complete hardware mapping inside the setup sheet. No third-party KVM installation needed.</p>
         </div>
 
         <div class="install-workbench">
@@ -611,7 +614,7 @@ python tools\generate-stereo-check.py --out windows\StereoCheck.wav
           </div>
 
           <div class="install-note-row">
-            <p class="install-note" data-i18n="install.requirements">Requires macOS 13+ (Apple Silicon or Intel), Windows 10/11 with DDC/CI enabled on the shared monitor, and Deskflow installed on both hosts.</p>
+            <p class="install-note" data-i18n="install.requirements">Requires macOS 14+ (Apple Silicon or Intel) with Accessibility permission granted to CrossDesk, and Windows 10/11 with DDC/CI enabled on the shared monitor. Zero third-party KVM or Deskflow required.</p>
           </div>
         </div>
       </div>
@@ -624,7 +627,7 @@ python tools\generate-stereo-check.py --out windows\StereoCheck.wav
         <img src="assets/icon.svg" alt="" width="22" height="22">
         <span class="footer-name">CrossDesk</span>
         <span class="footer-sep" aria-hidden="true">·</span>
-        <span class="footer-copy" data-i18n="footer.tagline">Open-source macOS and Windows desktop orchestration</span>
+        <span class="footer-copy" data-i18n="footer.tagline">Open-source standalone macOS and Windows desktop bridge</span>
       </div>
       <div class="footer-links">
         <a href="https://github.com/Pygmalion03/CrossDesk" target="_blank" rel="noopener noreferrer">GitHub</a>
