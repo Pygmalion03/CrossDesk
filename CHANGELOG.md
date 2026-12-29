@@ -4,6 +4,11 @@ All notable changes to CrossDesk will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-12-29
+
+### Changed
+- **Self-Contained Windows Release Binary**: GitHub Release Windows packages (`CrossDesk-v1.0.1-windows-x64.zip`) now ship a single-file self-contained `CrossDesk.exe` so Windows 10/11 users can launch immediately without pre-installing the .NET 8 Desktop Runtime.
+
 ## [1.0.0] - 2026-12-29
 
 ### Added
