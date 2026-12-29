@@ -305,10 +305,16 @@ public static class WireProtocol
         return frame;
     }
 
+    public static byte[] EncodeJsonControlFrame(byte[] utf8Json)
+    {
+        ArgumentNullException.ThrowIfNull(utf8Json);
+        return EncodeJsonControlFrame(utf8Json.AsSpan());
+    }
+
     public static byte[] EncodeJsonControlFrame<T>(T payload)
     {
         byte[] jsonBytes = JsonSerializer.SerializeToUtf8Bytes(payload, WireJsonOptions);
-        return EncodeJsonControlFrame(jsonBytes);
+        return EncodeJsonControlFrame(jsonBytes.AsSpan());
     }
 
     public static byte[] EncodeProfilePushCommand(DeskProfile profile)
