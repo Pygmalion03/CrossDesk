@@ -252,16 +252,19 @@ final class MacVolumeBridge {
     func calibrateReferenceDB(for spk: AudioObjectID) -> Double {
         guard spk != 0 else { return -15.875 }
         let elem = resolveVolumeElement(for: spk)
+        var range = AudioValueRange(mMinimum: -63.5, mMaximum: 0.0)
+        var size = UInt32(MemoryLayout<AudioValueRange>.size)
         var addr = AudioObjectPropertyAddress(
-            mSelector: kAudioDevicePropertyVolumeScalarToDecibels,
+            mSelector: kAudioDevicePropertyVolumeRangeDecibels,
             mScope: kAudioDevicePropertyScopeOutput,
             mElement: elem
         )
-        var value: Float32 = 0.5
-        var size = UInt32(MemoryLayout<Float32>.size)
-        let status = AudioObjectGetPropertyData(spk, &addr, 0, nil, &size, &value)
-        if status == noErr && value.isFinite && value < 0 && value > -100 {
-            return Double(value)
+        let status = AudioObjectGetPropertyData(spk, &addr, 0, nil, &size, &range)
+        if status == noErr && range.mMinimum.isFinite && range.mMinimum < -10 && range.mMinimum > -120 {
+            // 25% of hardware dB span matches ~56% perceptual volume on Apple Silicon
+            // (exact -15.875 dB on [-63.5, 0] built-in speakers) without relying on the
+            // asymmetric linear VolumeScalarToDecibels curve.
+            return max(-20.0, min(-10.0, range.mMinimum * 0.25))
         }
         return -15.875
     }

@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MACOS_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 BUILD_DIR="$MACOS_DIR/build"
 APP_BUNDLE="$BUILD_DIR/CrossDesk.app"
-VERSION="${CROSSDESK_VERSION:-2.0.0}"
+VERSION="${CROSSDESK_VERSION:-2.0.1}"
 BUILD_NUMBER="${CROSSDESK_BUILD_NUMBER:-1}"
 BUNDLE_ID="dev.crossdesk.app"
 
@@ -53,6 +53,7 @@ info = {
     "CFBundleShortVersionString": version,
     "LSMinimumSystemVersion": "14.0",
     "LSUIElement": True,
+    "NSAppSleepDisabled": True,
     "NSHighResolutionCapable": True,
     "NSLocalNetworkUsageDescription": (
         "CrossDesk discovers and connects to your paired Windows PC over your local network "

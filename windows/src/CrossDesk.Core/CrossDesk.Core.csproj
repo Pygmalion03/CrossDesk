@@ -6,7 +6,7 @@
     <LangVersion>12.0</LangVersion>
     <RootNamespace>CrossDesk.Core</RootNamespace>
     <AssemblyName>CrossDesk.Core</AssemblyName>
-    <Version>2.0.0</Version>
+    <Version>2.0.1</Version>
     <Product>CrossDesk</Product>
     <Description>CrossDesk shared protocol, profile, LAN policy, and native KVM geometry engine</Description>
   </PropertyGroup>

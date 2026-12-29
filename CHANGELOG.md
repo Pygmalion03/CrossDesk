@@ -4,6 +4,17 @@ All notable changes to CrossDesk will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1] - 2026-12-29
+
+### Fixed
+- **macOS Right-Speaker Volume Calibration**: Fixed `MacVolumeBridge.calibrateReferenceDB` querying `kAudioDevicePropertyVolumeScalarToDecibels(0.5)` (which returned `-31.75 dB` instead of `-15.875 dB` on Apple Silicon speakers due to the asymmetric linear vs. quadratic CoreAudio curve), restoring full balanced right-channel loudness using `kAudioDevicePropertyVolumeRangeDecibels * 0.25`.
+- **Long-Session Audio Stutter & Periodic Dropouts**:
+  - Added adaptive micro-rate clock-drift compensation (`±0.2%` linear interpolation) in `PCMBuffer` to eliminate gradual Windows-to-Mac 48 kHz crystal drift underruns and buffer overflows during long sessions.
+  - Split `PCMBuffer` locking into dedicated `os_unfair_lock` ring/parameter locks with bulk `memcpy` ring writes so UI volume/meter updates and network packet arrivals no longer cause CoreAudio IOProc lock contention drops.
+  - Added smooth fade-out/fade-in underrun recovery and fixed stale `startedAt` timestamp rebuffering oscillation.
+  - Disabled macOS App Nap throttling during active sessions (`NSAppSleepDisabled` + `ProcessInfo.beginActivity([.userInitiatedAllowingIdleSystemSleep, .latencyCritical])`).
+  - Reduced Windows WASAPI loopback `WaitHandle.WaitAny` fallback timeout from `200 ms` to `8 ms` (`WasapiBridge.cs`), raised the capture thread priority to `AboveNormal`, and increased TCP socket buffers to 64 KiB (`LanHost.cs`) to eliminate periodic HDMI/DP loopback stalls.
+
 ## [2.0.0] - 2026-12-29
 
 ### Added

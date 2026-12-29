@@ -852,7 +852,9 @@ internal static class SpeakerFeed
                     captureClient.GetNextPacketSize(out uint nextFrames);
                     if (nextFrames == 0)
                     {
-                        int signaled = WaitHandle.WaitAny(waitHandles, 200);
+                        // WASAPI loopback EVENTCALLBACK can occasionally drop wake signals on HDMI/DP
+                        // audio drivers; keep the fallback wait short (8 ms) so audio never starves Mac's buffer.
+                        int signaled = WaitHandle.WaitAny(waitHandles, 8);
                         if (signaled == 1)
                         {
                             string? activeId = bridge.GetDefaultRenderEndpointId(1);

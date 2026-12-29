@@ -228,6 +228,7 @@ final class Controller: ObservableObject {
     private var discoveryID = 0
     private var lastFindHotkeyAt: TimeInterval = 0
     private var lastSentKvmEnabled: Bool?
+    private var activityToken: NSObjectProtocol?
     private var demoPhase: Double = 0
 
     init(demo: Bool = false) {
@@ -915,6 +916,20 @@ final class Controller: ObservableObject {
         }
     }
 
+    private func updateActivityAssertion() {
+        guard !isDemo else { return }
+        let needed = !suspended && !terminating && (paired || running)
+        if needed && activityToken == nil {
+            activityToken = ProcessInfo.processInfo.beginActivity(
+                options: [.userInitiatedAllowingIdleSystemSleep, .latencyCritical],
+                reason: "CrossDesk real-time LAN audio streaming and native KVM"
+            )
+        } else if !needed, let token = activityToken {
+            ProcessInfo.processInfo.endActivity(token)
+            activityToken = nil
+        }
+    }
+
     func resetNetwork() {
         paired = false
         busy = false
@@ -928,6 +943,7 @@ final class Controller: ObservableObject {
         lastSentKvmEnabled = nil
         kvm.resetSession()
         native.close()
+        updateActivityAssertion()
     }
 
     func reconcile() {
@@ -1026,6 +1042,7 @@ final class Controller: ObservableObject {
             guard !busy else { return }
             let initial = !paired
             paired = true
+            updateActivityAssertion()
             if layoutError.isEmpty { layoutStatus(event) }
             if initial && event == -11 { mode = 1 }
             if initial {
@@ -1068,6 +1085,7 @@ final class Controller: ObservableObject {
             cursorLocked = false
             lastSentKvmEnabled = nil
             kvm.resetSession()
+            updateActivityAssertion()
             if wantSound { stopAudio(l10n.statusSearchingLAN, signal: false) }
             if wantKeys { link = l10n.statusSearchingLAN }
             startFastReconnect()
@@ -1116,6 +1134,7 @@ final class Controller: ObservableObject {
                         try d.start(self.native.mix, l10n: loc)
                         self.label = self.l10n.statusConnected
                         self.connected = true
+                        self.updateActivityAssertion()
                         self.updateMeterTimer()
                     } catch {
                         self.stopAudio(String(describing: error))
@@ -1141,6 +1160,7 @@ final class Controller: ObservableObject {
         connected = false
         meterModel.values = [0, 0, 0, 0]
         label = note
+        updateActivityAssertion()
         if signal && active && !isDemo {
             native.sendCommand(.stopAudio)
         }
@@ -1153,6 +1173,7 @@ final class Controller: ObservableObject {
         fastPoll = nil
         resetNetwork()
         stopAudio(l10n.statusSleeping, signal: false)
+        updateActivityAssertion()
     }
 
     func wake() {
@@ -1175,6 +1196,7 @@ final class Controller: ObservableObject {
         kvm.resetSession()
         resetNetwork()
         stopAudio(l10n.statusExited, signal: false)
+        updateActivityAssertion()
     }
 
     func playStereoTest() {

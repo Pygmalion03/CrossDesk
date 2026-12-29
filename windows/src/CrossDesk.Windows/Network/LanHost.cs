@@ -525,7 +525,7 @@ internal sealed class LanHost : IDisposable
         return new WindowsCapabilities
         {
             Type = "capabilities",
-            Version = "2.0.0",
+            Version = "2.0.1",
             KvmMode = "native",
             Displays = _displayController.EnumerateDisplays(),
             AudioEndpoints = _audioBridge.ListAudioEndpoints(),
@@ -848,6 +848,7 @@ internal sealed class LanHost : IDisposable
                 _audioThread = new Thread(AudioCaptureLoop)
                 {
                     IsBackground = true,
+                    Priority = ThreadPriority.AboveNormal,
                     Name = "CrossDesk.WasapiCapture"
                 };
                 _audioThread.Start();
@@ -898,6 +899,8 @@ internal sealed class LanHost : IDisposable
         public void Run()
         {
             _peer.NoDelay = true;
+            _peer.SendBufferSize = 65536;
+            _peer.ReceiveBufferSize = 65536;
             _peer.ReceiveTimeout = 5000;
             _peer.SendTimeout = 4000;
 
