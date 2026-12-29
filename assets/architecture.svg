@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 540" width="1100" height="540" fill="none">
+  <defs>
+    <linearGradient id="archBg" x1="0" y1="0" x2="1100" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FAFBFC"/>
+      <stop offset="100%" stop-color="#F2F4F8"/>
+    </linearGradient>
+
+    <linearGradient id="tlsGrad" x1="388" y1="78" x2="712" y2="78" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A66C2"/>
+      <stop offset="100%" stop-color="#0D8A6A"/>
+    </linearGradient>
+
+    <filter id="cardDrop" x="-5%" y="-5%" width="110%" height="114%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#111318" flood-opacity="0.05"/>
+    </filter>
+  </defs>
+
+  <!-- Outer architectural plate -->
+  <rect x="1" y="1" width="1098" height="538" rx="18" fill="url(#archBg)" stroke="#DDE1E8" stroke-width="1.5"/>
+
+  <!-- Top Diagram Title Bar -->
+  <text x="36" y="40" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif" font-size="16" font-weight="700" fill="#111318">CrossDesk Hardware and Mutual-TLS Protocol Architecture</text>
+  <text x="1064" y="40" text-anchor="end" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="12" font-weight="500" fill="#525B6B">CrossDesk/2 · Local RFC1918 LAN Only</text>
+  <line x1="36" y1="56" x2="1064" y2="56" stroke="#DDE1E8" stroke-width="1"/>
+
+  <!-- ================= LEFT COLUMN: MacBook (macOS) ================= -->
+  <g filter="url(#cardDrop)">
+    <rect x="36" y="76" width="316" height="428" rx="14" fill="#FFFFFF" stroke="#CFD7E3" stroke-width="1.2"/>
+    <!-- Cobalt top accent strip -->
+    <path d="M 36 90 C 36 82.2 42.2 76 50 76 L 338 76 C 345.8 76 352 82.2 352 90 L 352 94 L 36 94 Z" fill="#0A66C2"/>
+  </g>
+
+  <text x="56" y="122" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif" font-size="17" font-weight="700" fill="#111318">MacBook</text>
+  <text x="56" y="142" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="12.5" font-weight="600" fill="#0A66C2">macOS Native Menu Bar App</text>
+
+  <!-- Mac Module 1 -->
+  <rect x="54" y="160" width="280" height="72" rx="9" fill="#F5F8FC" stroke="#D8E3F2" stroke-width="1"/>
+  <text x="68" y="182" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="13" font-weight="600" fill="#111318">SwiftUI Menu Bar &amp; DeskProfile</text>
+  <text x="68" y="201" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" fill="#525B6B">Mode switch, unified volume, hardware</text>
+  <text x="68" y="217" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" fill="#525B6B">setup sheet, and JSON profile sync</text>
+
+  <!-- Mac Module 2 -->
+  <rect x="54" y="244" width="280" height="72" rx="9" fill="#F5F8FC" stroke="#D8E3F2" stroke-width="1"/>
+  <text x="68" y="266" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="13" font-weight="600" fill="#111318">CoreGraphics Display Switch</text>
+  <text x="68" y="285" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" fill="#525B6B">EDID display matching and active layout</text>
+  <text x="68" y="301" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" fill="#525B6B">reconfiguration for Studio 27" QHD</text>
+
+  <!-- Mac Module 3 -->
+  <rect x="54" y="328" width="280" height="72" rx="9" fill="#F5F8FC" stroke="#D8E3F2" stroke-width="1"/>
+  <text x="68" y="350" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="13" font-weight="600" fill="#111318">CoreAudio Aggregate Stereo</text>
+  <text x="68" y="369" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" fill="#525B6B">Left monitor + Right MacBook speaker</text>
+  <text x="68" y="385" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" fill="#525B6B">with real-time pan, dB boost, jitter buffer</text>
+
+  <!-- Mac Module 4 -->
+  <rect x="54" y="412" width="280" height="72" rx="9" fill="#F5F8FC" stroke="#D8E3F2" stroke-width="1"/>
+  <text x="68" y="434" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="13" font-weight="600" fill="#111318">Headless Deskflow Client</text>
+  <text x="68" y="453" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" fill="#525B6B">Managed deskflow-core child process</text>
+  <text x="68" y="469" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" fill="#525B6B">without dock clutter or floating dialogs</text>
+
+  <!-- ================= CENTER COLUMN: Mutual-TLS 1.2 LAN ================= -->
+  <g filter="url(#cardDrop)">
+    <rect x="386" y="76" width="328" height="428" rx="14" fill="#FFFFFF" stroke="#CFD7E3" stroke-width="1.2"/>
+    <path d="M 386 90 C 386 82.2 392.2 76 400 76 L 700 76 C 707.8 76 714 82.2 714 90 L 714 94 L 386 94 Z" fill="url(#tlsGrad)"/>
+  </g>
+
+  <text x="550" y="122" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif" font-size="16" font-weight="700" fill="#111318">Mutual-TLS 1.2 LAN</text>
+  <text x="550" y="142" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="11.5" fill="#525B6B">Pinned X.509 Certs · Zero Cloud Relay</text>
+
+  <!-- Channel 1: TCP :24801 -->
+  <rect x="404" y="160" width="292" height="148" rx="10" fill="#F8FAFC" stroke="#D5DCE6" stroke-width="1"/>
+  <text x="418" y="182" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="12.5" font-weight="700" fill="#111318">TCP :24801 · mTLS Control &amp; Audio</text>
+  <line x1="418" y1="191" x2="682" y2="191" stroke="#E2E8F0" stroke-width="1"/>
+
+  <text x="418" y="211" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" font-weight="600" fill="#0D8A6A">Windows -&gt; Mac</text>
+  <text x="418" y="227" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" fill="#525B6B">48 kHz 16-bit PCM stereo frames (n &gt; 0)</text>
+  <text x="418" y="243" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" fill="#525B6B">JSON hardware capabilities (-100) &amp; vol sync</text>
+
+  <text x="418" y="269" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" font-weight="600" fill="#0A66C2">Mac -&gt; Windows</text>
+  <text x="418" y="285" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" fill="#525B6B">Layout (M/D/W), Audio (L/G/A/T), Vol (V),</text>
+  <text x="418" y="300" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" fill="#525B6B">Radar (F), Keymap (K), Profile Push (J)</text>
+
+  <!-- Channel 2: UDP :24802 -->
+  <rect x="404" y="322" width="292" height="72" rx="10" fill="#F8FAFC" stroke="#D5DCE6" stroke-width="1"/>
+  <text x="418" y="344" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="12.5" font-weight="700" fill="#111318">UDP :24802 · LAN Discovery</text>
+  <text x="418" y="364" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="11" fill="#525B6B">CrossDesk/2?UUID &lt;-&gt; CrossDesk/2!UUID</text>
+  <text x="418" y="381" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" fill="#525B6B">Same-subnet probe before mTLS verification</text>
+
+  <!-- Channel 3: TCP :24800 -->
+  <rect x="404" y="408" width="292" height="76" rx="10" fill="#F8FAFC" stroke="#D5DCE6" stroke-width="1"/>
+  <text x="418" y="430" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="12.5" font-weight="700" fill="#111318">TCP :24800 · Deskflow KVM</text>
+  <text x="418" y="450" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" fill="#525B6B">Pointer, keyboard, and clipboard sharing</text>
+  <text x="418" y="467" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" fill="#525B6B">with proportional 0..61% screen edge maps</text>
+
+  <!-- ================= RIGHT COLUMN: Windows PC ================= -->
+  <g filter="url(#cardDrop)">
+    <rect x="748" y="76" width="316" height="428" rx="14" fill="#FFFFFF" stroke="#CFD7E3" stroke-width="1.2"/>
+    <!-- Emerald top accent strip -->
+    <path d="M 748 90 C 748 82.2 754.2 76 762 76 L 1050 76 C 1057.8 76 1064 82.2 1064 90 L 1064 94 L 748 94 Z" fill="#0D8A6A"/>
+  </g>
+
+  <text x="768" y="122" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif" font-size="17" font-weight="700" fill="#111318">Windows PC</text>
+  <text x="768" y="142" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="12.5" font-weight="600" fill="#0D8A6A">System Tray Companion Service</text>
+
+  <!-- Win Module 1 -->
+  <rect x="766" y="160" width="280" height="72" rx="9" fill="#F4FBF8" stroke="#CFEAE0" stroke-width="1"/>
+  <text x="780" y="182" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="13" font-weight="600" fill="#111318">System Tray &amp; Global Hotkeys</text>
+  <text x="780" y="201" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" fill="#525B6B">Ctrl+Alt+M layout switch, Ctrl+Alt+F</text>
+  <text x="780" y="217" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" fill="#525B6B">cursor radar, and Ctrl+Alt+F10 cursor lock</text>
+
+  <!-- Win Module 2 -->
+  <rect x="766" y="244" width="280" height="72" rx="9" fill="#F4FBF8" stroke="#CFEAE0" stroke-width="1"/>
+  <text x="780" y="266" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="13" font-weight="600" fill="#111318">DDC/CI VCP 0x60 Input Switch</text>
+  <text x="780" y="285" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" fill="#525B6B">Switches HDMI 2 (0x12) and DP 1 (0x0F)</text>
+  <text x="780" y="301" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" fill="#525B6B">alongside Win32 SetDisplayConfig topology</text>
+
+  <!-- Win Module 3 -->
+  <rect x="766" y="328" width="280" height="72" rx="9" fill="#F4FBF8" stroke="#CFEAE0" stroke-width="1"/>
+  <text x="780" y="350" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="13" font-weight="600" fill="#111318">Event-Driven WASAPI Loopback</text>
+  <text x="780" y="369" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" fill="#525B6B">Captures 48 kHz stereo PCM with automatic</text>
+  <text x="780" y="385" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" fill="#525B6B">headphone pause and volume feedback</text>
+
+  <!-- Win Module 4 -->
+  <rect x="766" y="412" width="280" height="72" rx="9" fill="#F4FBF8" stroke="#CFEAE0" stroke-width="1"/>
+  <text x="780" y="434" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="13" font-weight="600" fill="#111318">Global Cursor Beacon &amp; Deskflow</text>
+  <text x="780" y="453" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" fill="#525B6B">Click-through contracting radar overlay</text>
+  <text x="780" y="469" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" fill="#525B6B">plus live Deskflow server config reload</text>
+
+  <!-- ================= BIDIRECTIONAL CONNECTORS ================= -->
+  <!-- Left <-> Center Connectors -->
+  <g>
+    <!-- Control & Audio -->
+    <line x1="354" y1="234" x2="384" y2="234" stroke="#0A66C2" stroke-width="2.2"/>
+    <polygon points="359,229 352,234 359,239" fill="#0A66C2"/>
+    <polygon points="379,229 386,234 379,239" fill="#0A66C2"/>
+
+    <!-- Discovery -->
+    <line x1="354" y1="358" x2="384" y2="358" stroke="#64748B" stroke-width="2" stroke-dasharray="3 2.5"/>
+    <polygon points="359,353 352,358 359,363" fill="#64748B"/>
+    <polygon points="379,353 386,358 379,363" fill="#64748B"/>
+
+    <!-- KVM -->
+    <line x1="354" y1="446" x2="384" y2="446" stroke="#0A66C2" stroke-width="2.2"/>
+    <polygon points="359,441 352,446 359,451" fill="#0A66C2"/>
+    <polygon points="379,441 386,446 379,451" fill="#0A66C2"/>
+  </g>
+
+  <!-- Center <-> Right Connectors -->
+  <g>
+    <!-- Control & Audio -->
+    <line x1="716" y1="234" x2="746" y2="234" stroke="#0D8A6A" stroke-width="2.2"/>
+    <polygon points="721,229 714,234 721,239" fill="#0D8A6A"/>
+    <polygon points="741,229 748,234 741,239" fill="#0D8A6A"/>
+
+    <!-- Discovery -->
+    <line x1="716" y1="358" x2="746" y2="358" stroke="#64748B" stroke-width="2" stroke-dasharray="3 2.5"/>
+    <polygon points="721,353 714,358 721,363" fill="#64748B"/>
+    <polygon points="741,353 748,358 741,363" fill="#64748B"/>
+
+    <!-- KVM -->
+    <line x1="716" y1="446" x2="746" y2="446" stroke="#0D8A6A" stroke-width="2.2"/>
+    <polygon points="721,441 714,446 721,451" fill="#0D8A6A"/>
+    <polygon points="741,441 748,446 741,451" fill="#0D8A6A"/>
+  </g>
+
+  <!-- Subtle bottom caption -->
+  <text x="550" y="524" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" fill="#525B6B">Hardware-agnostic profile.json · Native macOS Swift + Windows C# · Zero Electron runtime</text>
+</svg>

@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CrossDesk | One desk. Two OSes. Zero friction.</title>
+  <meta name="description" content="One-click multi-monitor DDC/CI switching, unified volume, split-speaker 48 kHz stereo over mTLS, and headless KVM bridging macOS and Windows.">
+  <meta name="theme-color" content="#F5F6F8">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a href="#top" class="brand-link" aria-label="CrossDesk Home">
+        <img src="assets/icon.svg" alt="" width="28" height="28" class="brand-icon">
+        <span class="brand-wordmark">CrossDesk</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#topology" data-i18n="nav.topology">Topology</a>
+        <a href="#audio" data-i18n="nav.audio">Audio</a>
+        <a href="#native-ui" data-i18n="nav.nativeUi">Native UI</a>
+        <a href="#architecture" data-i18n="nav.architecture">Architecture</a>
+        <a href="#install" data-i18n="nav.install">Install</a>
+        <a href="https://github.com/Pygmalion03/CrossDesk" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub</a>
+      </nav>
+
+      <div class="header-controls">
+        <div class="segmented-mini" role="group" aria-label="Language switcher">
+          <button type="button" class="seg-mini-btn is-active" data-lang-btn="en" aria-pressed="true">EN</button>
+          <button type="button" class="seg-mini-btn" data-lang-btn="zh" aria-pressed="false">中文</button>
+        </div>
+
+        <button type="button" class="icon-toggle" id="themeToggle" aria-label="Toggle color theme" title="Toggle color theme">
+          <svg class="icon-sun" viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+            <circle cx="10" cy="10" r="3.6" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M15.3 4.7L14 6M6 14l-1.3 1.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+            <path d="M16.2 12.6A6.8 6.8 0 0 1 7.4 3.8a6.9 6.9 0 1 0 8.8 8.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-toggle mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileNav" aria-label="Toggle navigation menu">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+            <path d="M3.5 6h13M3.5 10h13M3.5 14h13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-nav" id="mobileNav" hidden aria-label="Mobile navigation">
+      <a href="#topology" data-i18n="nav.topology">Topology</a>
+      <a href="#audio" data-i18n="nav.audio">Audio</a>
+      <a href="#native-ui" data-i18n="nav.nativeUi">Native UI</a>
+      <a href="#architecture" data-i18n="nav.architecture">Architecture</a>
+      <a href="#install" data-i18n="nav.install">Install</a>
+      <a href="https://github.com/Pygmalion03/CrossDesk" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- HERO + ABOVE-THE-FOLD INTERACTIVE 3-MONITOR DESK SIMULATOR -->
+    <section class="hero" id="topology">
+      <div class="hero-copy">
+        <h1 class="hero-title" data-i18n="hero.title">One desk. Two OSes. Zero friction.</h1>
+        <p class="hero-subtitle" data-i18n="hero.subtitle">Switch shared displays over DDC/CI, stream split-speaker stereo via mTLS, and steer macOS and Windows together.</p>
+        <div class="hero-cta-wrap">
+          <a href="#install" class="btn-primary" data-i18n="hero.cta">Download &amp; Setup</a>
+        </div>
+      </div>
+
+      <!-- Wide 92% Interactive 3-Monitor Physical Desk Simulator -->
+      <div class="desk-simulator" id="deskSimulator" data-mode="daily">
+        <div class="sim-toolbar">
+          <div class="segmented-control" role="tablist" aria-label="Display topology mode">
+            <button type="button" class="seg-btn is-active" role="tab" aria-selected="true" id="modeDailyBtn" data-desk-mode="daily" data-i18n="sim.modeDaily">Daily 3-Screen</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" id="modeDualBtn" data-desk-mode="dual" data-i18n="sim.modeDual">Windows Dual-Screen</button>
+          </div>
+
+          <div class="sim-actions">
+            <span class="sim-focus-caption" id="simFocusCaption">
+              <span class="os-dot is-win" id="simFocusDot"></span>
+              <span id="simFocusText">Active cursor: ProDisplay 27&quot; 4K</span>
+            </span>
+            <button type="button" class="radar-trigger" id="radarTriggerBtn">
+              <svg viewBox="0 0 18 18" width="16" height="16" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="9" cy="9" r="2.2" fill="currentColor"/>
+                <path d="M9 1v2.2M9 14.8V17M1 9h2.2M14.8 9H17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              <span data-i18n="sim.radarBtn">Trigger Cursor Radar (Ctrl+Alt+F)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="desk-stage" id="deskStage">
+          <!-- Left Monitor: Shared Studio 27" QHD -->
+          <div class="monitor-slot monitor-shared">
+            <button type="button" class="hardware-display is-mac" id="displayShared" data-display="shared" aria-label="Focus Studio 27 inch QHD shared display">
+              <span class="display-bezel">
+                <span class="display-glass">
+                  <span class="ownership-bar" id="sharedBar"></span>
+                  <span class="display-top-row">
+                    <span class="display-name">Studio 27&quot; QHD</span>
+                    <span class="display-input mono" id="sharedInputCode">HDMI 2 (0x12)</span>
+                  </span>
+                  <span class="display-owner" id="sharedOwnerLabel">macOS Extended</span>
+                  <span class="display-wireframe">
+                    <span class="wire-block wire-wide"></span>
+                    <span class="wire-block wire-narrow"></span>
+                  </span>
+                  <span class="display-footer-row">
+                    <span class="mono">2560 × 1440</span>
+                    <span class="display-audio-role" id="sharedAudioRole">Left Stereo (L)</span>
+                  </span>
+                  <span class="cursor-indicator" id="cursorShared" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" width="18" height="18" fill="none">
+                      <path d="M4 2.5L15.5 11.2L10 12.1L7.3 17L4 2.5Z" fill="currentColor" stroke="var(--surface)" stroke-width="1.4" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                  <span class="radar-layer" id="radarShared" aria-hidden="true">
+                    <span class="radar-ring ring-1"></span>
+                    <span class="radar-ring ring-2"></span>
+                    <span class="radar-ring ring-3"></span>
+                    <span class="radar-core"></span>
+                  </span>
+                </span>
+              </span>
+            </button>
+            <div class="monitor-stand" aria-hidden="true">
+              <span class="stand-neck"></span>
+              <span class="stand-foot"></span>
+            </div>
+          </div>
+
+          <!-- Bridge 1: Left <-> Center -->
+          <div class="bridge-column" id="bridgeLeft" aria-label="Left to center crossing bridge">
+            <div class="bridge-line-wrap">
+              <svg class="bridge-svg" viewBox="0 0 64 48" width="64" height="48" fill="none" aria-hidden="true">
+                <line class="bridge-track" x1="8" y1="24" x2="56" y2="24" stroke-width="2.4"/>
+                <polygon class="bridge-arrow-left" points="12,18 4,24 12,30"/>
+                <polygon class="bridge-arrow-right" points="52,18 60,24 52,30"/>
+              </svg>
+            </div>
+            <span class="bridge-label mono" id="bridgeLeftLabel">KVM Link</span>
+          </div>
+
+          <!-- Center Monitor: Windows Primary ProDisplay 27" 4K -->
+          <div class="monitor-slot monitor-primary">
+            <button type="button" class="hardware-display is-win is-focused" id="displayPrimary" data-display="primary" aria-label="Focus ProDisplay 27 inch 4K Windows primary display">
+              <span class="display-bezel">
+                <span class="display-glass">
+                  <span class="ownership-bar"></span>
+                  <span class="display-top-row">
+                    <span class="display-name">ProDisplay 27&quot; 4K</span>
+                    <span class="display-input mono">DP 1 · 160 Hz</span>
+                  </span>
+                  <span class="display-owner" id="primaryOwnerLabel">Windows Primary</span>
+                  <span class="display-wireframe">
+                    <span class="wire-block wire-half"></span>
+                    <span class="wire-block wire-half"></span>
+                  </span>
+                  <span class="display-footer-row">
+                    <span class="mono">3840 × 2160</span>
+                    <span class="display-audio-role" id="primaryAudioRole">WASAPI 48 kHz Capture</span>
+                  </span>
+                  <span class="cursor-indicator is-visible" id="cursorPrimary" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" width="18" height="18" fill="none">
+                      <path d="M4 2.5L15.5 11.2L10 12.1L7.3 17L4 2.5Z" fill="currentColor" stroke="var(--surface)" stroke-width="1.4" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                  <span class="radar-layer" id="radarPrimary" aria-hidden="true">
+                    <span class="radar-ring ring-1"></span>
+                    <span class="radar-ring ring-2"></span>
+                    <span class="radar-ring ring-3"></span>
+                    <span class="radar-core"></span>
+                  </span>
+                </span>
+              </span>
+            </button>
+            <div class="monitor-stand stand-wide" aria-hidden="true">
+              <span class="stand-neck"></span>
+              <span class="stand-foot"></span>
+            </div>
+          </div>
+
+          <!-- Bridge 2: Center <-> MacBook (Proportional 0..61% mapping) -->
+          <div class="bridge-column bridge-proportional" id="bridgeRight" aria-label="Center to MacBook proportional 0 to 61 percent crossing bridge">
+            <div class="proportional-bracket" aria-hidden="true">
+              <span class="bracket-deadzone"></span>
+              <span class="bracket-active-band"></span>
+            </div>
+            <div class="bridge-line-wrap">
+              <svg class="bridge-svg" viewBox="0 0 64 48" width="64" height="48" fill="none" aria-hidden="true">
+                <line class="bridge-track" x1="8" y1="24" x2="56" y2="24" stroke-width="2.4"/>
+                <polygon class="bridge-arrow-left" points="12,18 4,24 12,30"/>
+                <polygon class="bridge-arrow-right" points="52,18 60,24 52,30"/>
+              </svg>
+            </div>
+            <span class="bridge-label mono">0..61%</span>
+          </div>
+
+          <!-- Right Laptop: MacBook Built-in -->
+          <div class="monitor-slot monitor-laptop">
+            <button type="button" class="hardware-display is-mac is-laptop" id="displayMacBook" data-display="macbook" aria-label="Focus MacBook built-in display">
+              <span class="display-bezel">
+                <span class="display-glass">
+                  <span class="ownership-bar"></span>
+                  <span class="display-top-row">
+                    <span class="display-name">MacBook</span>
+                    <span class="display-input mono">Built-in</span>
+                  </span>
+                  <span class="display-owner" id="macbookOwnerLabel">macOS Host</span>
+                  <span class="display-wireframe wire-compact">
+                    <span class="wire-block wire-full"></span>
+                  </span>
+                  <span class="display-footer-row">
+                    <span class="mono">900pt</span>
+                    <span class="display-audio-role" id="macbookAudioRole">Right Stereo (R +6 dB)</span>
+                  </span>
+                  <span class="cursor-indicator" id="cursorMacBook" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" width="18" height="18" fill="none">
+                      <path d="M4 2.5L15.5 11.2L10 12.1L7.3 17L4 2.5Z" fill="currentColor" stroke="var(--surface)" stroke-width="1.4" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                  <span class="radar-layer" id="radarMacBook" aria-hidden="true">
+                    <span class="radar-ring ring-1"></span>
+                    <span class="radar-ring ring-2"></span>
+                    <span class="radar-ring ring-3"></span>
+                    <span class="radar-core"></span>
+                  </span>
+                </span>
+              </span>
+            </button>
+            <div class="laptop-base" aria-hidden="true">
+              <span class="laptop-notch"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Audio & Hardware Routing Strip -->
+        <div class="sim-routing-strip">
+          <div class="routing-item">
+            <span class="routing-key" data-i18n="sim.audioRouteKey">Audio path</span>
+            <span class="routing-val mono" id="simAudioRouteVal">Windows WASAPI 48 kHz -&gt; mTLS :24801 -&gt; Split Stereo (Studio 27&quot; L + MacBook R)</span>
+          </div>
+          <div class="routing-item routing-item-end">
+            <span class="routing-key" data-i18n="sim.ddcKey">Hardware state</span>
+            <span class="routing-val mono" id="simHardwareStateVal">DDC/CI VCP 0x60 = 0x12 · Unified Volume Sync</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: ACOUSTIC SPLIT-SPEAKER STEREO & UNIFIED VOLUME -->
+    <section class="section" id="audio">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="audio.title">Balanced stereo from two mismatched speakers</h2>
+          <p class="section-desc" data-i18n="audio.desc">CrossDesk captures 48 kHz Windows audio via event-driven WASAPI loopback, streams it over mTLS, and combines your left monitor speaker with the right MacBook speaker inside one CoreAudio aggregate stage.</p>
+        </div>
+
+        <div class="audio-workbench">
+          <!-- Visual Stereo Stage -->
+          <div class="stereo-stage" id="stereoStage">
+            <div class="stereo-stage-header">
+              <span class="stage-heading" data-i18n="audio.stageLabel">Live acoustic field simulation</span>
+              <button type="button" class="stage-action-btn" id="stereoTestBtn">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                  <path d="M4.2 3.2L12.6 8L4.2 12.8V3.2Z" fill="currentColor"/>
+                </svg>
+                <span data-i18n="audio.testBtn">Test Left -&gt; Right</span>
+              </button>
+            </div>
+
+            <div class="stereo-canvas">
+              <!-- Left Speaker Emitter -->
+              <div class="speaker-node speaker-left" id="speakerLeft">
+                <div class="wave-field" id="waveLeft" aria-hidden="true">
+                  <span class="wave-arc"></span>
+                  <span class="wave-arc"></span>
+                  <span class="wave-arc"></span>
+                </div>
+                <div class="speaker-hardware">
+                  <span class="speaker-channel mono">L</span>
+                </div>
+                <span class="speaker-title">Studio 27&quot; QHD</span>
+                <span class="speaker-db mono" id="leftGainReadout">0.0 dB</span>
+              </div>
+
+              <!-- Center Sweet Spot Reticle -->
+              <div class="sweet-spot-zone">
+                <div class="sweet-spot-axis" aria-hidden="true"></div>
+                <div class="sweet-spot-marker" id="sweetSpotMarker">
+                  <span class="sweet-spot-dot"></span>
+                </div>
+                <span class="sweet-spot-label" id="sweetSpotLabel" data-i18n="audio.sweetSpotCentered">Centered acoustic image</span>
+              </div>
+
+              <!-- Right Speaker Emitter -->
+              <div class="speaker-node speaker-right" id="speakerRight">
+                <div class="wave-field" id="waveRight" aria-hidden="true">
+                  <span class="wave-arc"></span>
+                  <span class="wave-arc"></span>
+                  <span class="wave-arc"></span>
+                </div>
+                <div class="speaker-hardware">
+                  <span class="speaker-channel mono">R</span>
+                </div>
+                <span class="speaker-title">MacBook</span>
+                <span class="speaker-db mono" id="rightGainReadout">+6.0 dB</span>
+              </div>
+            </div>
+
+            <!-- Live Channel Level Meters + Tracking Telemetry -->
+            <div class="stereo-meters">
+              <div class="meter-row">
+                <span class="meter-label mono">L</span>
+                <div class="meter-track"><div class="meter-fill meter-left" id="meterLeftBar"></div></div>
+                <span class="meter-val mono" id="meterLeftPct">62%</span>
+              </div>
+              <div class="meter-row">
+                <span class="meter-label mono">R</span>
+                <div class="meter-track"><div class="meter-fill meter-right" id="meterRightBar"></div></div>
+                <span class="meter-val mono" id="meterRightPct">78%</span>
+              </div>
+              <p class="meter-note" id="audioSyncStatus">Volume tracking active: Windows 62% synced to macOS Aggregate · Buffer 48 ms (2,304 frames)</p>
+            </div>
+          </div>
+
+          <!-- Interactive Mixing & Buffer Controls -->
+          <div class="audio-controls-panel">
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="volumeSlider" class="control-title" data-i18n="audio.volLabel">Unified master volume</label>
+                <div class="control-inline-right">
+                  <span class="control-readout mono" id="volumeReadout">62%</span>
+                  <button type="button" class="mute-toggle" id="muteToggleBtn" aria-pressed="false" data-i18n="audio.muteBtn">Mute</button>
+                </div>
+              </div>
+              <input type="range" id="volumeSlider" min="0" max="100" step="1" value="62" class="range-input">
+              <p class="control-hint" data-i18n="audio.volHint">Adjusting volume on macOS syncs Windows automatically via command V, pausing cleanly when Windows switches to headphones.</p>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="panSlider" class="control-title" data-i18n="audio.panLabel">Stereo pan balance</label>
+                <span class="control-readout mono" id="panReadout">Center (0.00)</span>
+              </div>
+              <input type="range" id="panSlider" min="-100" max="100" step="5" value="0" class="range-input">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="boostSlider" class="control-title" data-i18n="audio.boostLabel">MacBook right-channel boost</label>
+                <span class="control-readout mono" id="boostReadout">+6.0 dB</span>
+              </div>
+              <input type="range" id="boostSlider" min="0" max="12" step="0.5" value="6" class="range-input">
+              <p class="control-hint" data-i18n="audio.boostHint">Compensates for smaller laptop acoustics relative to the left 27-inch display speaker.</p>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <span class="control-title" data-i18n="audio.bufferLabel">Jitter buffer latency</span>
+                <span class="control-readout mono" id="bufferReadout">48 ms · 2,304 frames</span>
+              </div>
+              <div class="segmented-control seg-full" role="radiogroup" aria-label="Audio jitter buffer">
+                <button type="button" class="seg-btn" role="radio" aria-checked="false" data-buffer="24">24 ms</button>
+                <button type="button" class="seg-btn is-active" role="radio" aria-checked="true" data-buffer="48">48 ms</button>
+                <button type="button" class="seg-btn" role="radio" aria-checked="false" data-buffer="96">96 ms</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: REAL NATIVE MACOS APP SHOWCASE -->
+    <section class="section section-tinted" id="native-ui">
+      <div class="container">
+        <div class="section-head section-head-split">
+          <div>
+            <h2 class="section-title" data-i18n="nativeUi.title">Built natively in SwiftUI, never Electron</h2>
+            <p class="section-desc" data-i18n="nativeUi.desc">CrossDesk runs as a lightweight macOS menu bar utility paired with a native Windows tray companion. Switch themes or inspect the hardware discovery sheet below.</p>
+          </div>
+          <div class="segmented-control" role="tablist" aria-label="Native macOS screenshot views">
+            <button type="button" class="seg-btn is-active" role="tab" aria-selected="true" data-shot-view="light" data-i18n="nativeUi.tabLight">Light Popover</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-shot-view="dark" data-i18n="nativeUi.tabDark">Dark Popover</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-shot-view="setup" data-i18n="nativeUi.tabSetup">Setup Sheet</button>
+          </div>
+        </div>
+
+        <div class="macos-showcase-frame" id="macosShowcase" data-view="light">
+          <!-- Authentic Minimal macOS Menu Bar Chrome -->
+          <div class="macos-menubar" aria-hidden="true">
+            <div class="menubar-left">
+              <span class="menubar-apple"></span>
+              <span class="menubar-app">CrossDesk</span>
+              <span class="menubar-item">Topology</span>
+              <span class="menubar-item">Audio</span>
+              <span class="menubar-item">Window</span>
+            </div>
+            <div class="menubar-right">
+              <span class="menubar-tray-active">
+                <img src="assets/icon.svg" alt="" width="15" height="15">
+              </span>
+              <span class="mono">100%</span>
+              <span>Tue 09:41</span>
+            </div>
+          </div>
+
+          <div class="macos-desktop-stage">
+            <!-- Real Retina Screenshot Layer (automatically shows when PNG exists in docs/assets/) -->
+            <img
+              id="nativeScreenshotImg"
+              class="native-shot-img"
+              alt="CrossDesk native SwiftUI macOS application screenshot"
+              hidden
+            >
+
+            <!-- Graceful Zero-Broken-Image Architectural SwiftUI Preview (visible automatically until PNGs are captured) -->
+            <div class="native-fallback" id="nativeFallback" aria-label="Native SwiftUI interface preview">
+              <!-- Popover Mockup (Light + Dark modes) -->
+              <div class="swift-popover" id="fallbackPopover">
+                <div class="sp-head">
+                  <div class="sp-brand">
+                    <img src="assets/icon.svg" alt="" width="24" height="24">
+                    <div>
+                      <div class="sp-title">CrossDesk</div>
+                      <div class="sp-sub mono">WinDesktop · mTLS :24801</div>
+                    </div>
+                  </div>
+                  <span class="sp-status-text"><span class="os-dot is-win"></span>Connected</span>
+                </div>
+
+                <div class="sp-divider"></div>
+
+                <div class="sp-section">
+                  <div class="sp-label">Display Topology</div>
+                  <div class="sp-seg">
+                    <span class="sp-seg-item is-on">Daily 3-Screen</span>
+                    <span class="sp-seg-item">Windows Dual</span>
+                  </div>
+                  <div class="sp-mini-desks">
+                    <div class="sp-mini-screen is-mac"><span>Studio 27&quot;</span><span class="mono">0x12</span></div>
+                    <div class="sp-mini-screen is-win"><span>ProDisplay 4K</span><span class="mono">Win</span></div>
+                    <div class="sp-mini-screen is-mac"><span>MacBook</span><span class="mono">0..61%</span></div>
+                  </div>
+                </div>
+
+                <div class="sp-divider"></div>
+
+                <div class="sp-section">
+                  <div class="sp-row-between">
+                    <span class="sp-label">Unified Volume</span>
+                    <span class="sp-mono mono">62% · Split Stereo</span>
+                  </div>
+                  <div class="sp-slider-track">
+                    <div class="sp-slider-fill" style="width: 62%"></div>
+                    <div class="sp-slider-thumb" style="left: 62%"></div>
+                  </div>
+                </div>
+
+                <div class="sp-divider"></div>
+
+                <div class="sp-footer-row">
+                  <span>Cursor Radar (Ctrl+Alt+F)</span>
+                  <span>Hardware Setup...</span>
+                </div>
+              </div>
+
+              <!-- Hardware Setup Sheet Mockup -->
+              <div class="swift-sheet" id="fallbackSetup" hidden>
+                <div class="sp-head">
+                  <div>
+                    <div class="sp-title">Hardware &amp; DeskProfile Setup</div>
+                    <div class="sp-sub">Auto-detected EDID displays, DDC/CI VCP 0x60 inputs, and WASAPI endpoints</div>
+                  </div>
+                </div>
+                <div class="sp-divider"></div>
+                <div class="sheet-grid">
+                  <div class="sheet-row">
+                    <span class="sheet-key">Shared left display</span>
+                    <span class="sheet-val mono">Studio 27&quot; QHD (SHARED27)</span>
+                  </div>
+                  <div class="sheet-row">
+                    <span class="sheet-key">DDC/CI inputs (VCP 0x60)</span>
+                    <span class="sheet-val mono">Mac: HDMI 2 (0x12) · Win: DP 1 (0x0F)</span>
+                  </div>
+                  <div class="sheet-row">
+                    <span class="sheet-key">Windows primary display</span>
+                    <span class="sheet-val mono">ProDisplay 27&quot; 4K (WINMAIN4K)</span>
+                  </div>
+                  <div class="sheet-row">
+                    <span class="sheet-key">Windows capture audio</span>
+                    <span class="sheet-val mono">ProDisplay 27&quot; 4K (48 kHz Stereo)</span>
+                  </div>
+                  <div class="sheet-row">
+                    <span class="sheet-key">Deskflow screens</span>
+                    <span class="sheet-val mono">WinDesktop &lt;-&gt; MacBook (0..61%)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pillars-row-3">
+          <div class="pillar-item">
+            <h3 class="pillar-title" data-i18n="nativeUi.f1Title">Silent menu bar resident</h3>
+            <p class="pillar-body" data-i18n="nativeUi.f1Desc">Stays out of your Dock and Cmd+Tab switcher while keeping layout toggles, volume sync, and cursor radar one click away.</p>
+          </div>
+          <div class="pillar-item">
+            <h3 class="pillar-title" data-i18n="nativeUi.f2Title">Zero hardcoded displays</h3>
+            <p class="pillar-body" data-i18n="nativeUi.f2Desc">Enumerates connected macOS and Windows monitors, VCP input codes, and audio devices into one portable profile.json file.</p>
+          </div>
+          <div class="pillar-item">
+            <h3 class="pillar-title" data-i18n="nativeUi.f3Title">Headless Deskflow host</h3>
+            <p class="pillar-body" data-i18n="nativeUi.f3Desc">Supervises deskflow-core directly as a background process with no stray windows and automatic proportional edge updates.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: ARCHITECTURE & ZERO-CLOUD MUTUAL-TLS SECURITY -->
+    <section class="section" id="architecture">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="arch.title">Local network speed with pinned mutual TLS</h2>
+          <p class="section-desc" data-i18n="arch.desc">Every display command, audio frame, and hardware profile travels strictly inside your RFC1918 local network over pinned X.509 certificates with zero cloud relay.</p>
+        </div>
+
+        <figure class="arch-figure">
+          <img src="assets/architecture.svg" alt="CrossDesk Hardware and Mutual-TLS 1.2 Protocol Architecture diagram showing MacBook, mTLS LAN ports 24801, 24802, and 24800, and Windows PC" width="1100" height="540">
+        </figure>
+
+        <div class="arch-pillars-grid">
+          <div class="arch-pillar">
+            <h3 class="pillar-title" data-i18n="arch.p1Title">Pinned mTLS 1.2 authentication</h3>
+            <p class="pillar-body" data-i18n="arch.p1Desc">Windows and macOS verify mutually pinned certificates before exchanging control bytes or 48 kHz PCM audio on TCP port 24801. UDP discovery on 24802 is restricted to the local subnet.</p>
+          </div>
+          <div class="arch-pillar">
+            <h3 class="pillar-title" data-i18n="arch.p2Title">Hardware-agnostic DeskProfile</h3>
+            <p class="pillar-body" data-i18n="arch.p2Desc">Monitor identifiers, DDC/CI VCP 0x60 codes, audio endpoints, and KVM screen names live in profile.json and sync from macOS to Windows in a single control frame.</p>
+          </div>
+          <div class="arch-pillar">
+            <h3 class="pillar-title" data-i18n="arch.p3Title">Headless Deskflow KVM orchestration</h3>
+            <p class="pillar-body" data-i18n="arch.p3Desc">CrossDesk rewrites Deskflow screen links whenever the shared display changes ownership and reloads the KVM bridge without interrupting your workflow.</p>
+          </div>
+          <div class="arch-pillar">
+            <h3 class="pillar-title" data-i18n="arch.p4Title">Native zero-Electron footprint</h3>
+            <p class="pillar-body" data-i18n="arch.p4Desc">Compiled SwiftUI, CoreGraphics, and CoreAudio on macOS paired with a native Windows system tray companion driving Win32 SetDisplayConfig, DDC/CI, and WASAPI.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: QUICK START & BUILD -->
+    <section class="section section-tinted" id="install">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="install.title">Build and pair in minutes</h2>
+          <p class="section-desc" data-i18n="install.desc">Build native binaries on both machines, generate your local pinned certificates once, and complete hardware mapping inside the setup sheet.</p>
+        </div>
+
+        <div class="install-workbench">
+          <div class="install-toolbar">
+            <div class="segmented-control" role="tablist" aria-label="Installation steps">
+              <button type="button" class="seg-btn is-active" role="tab" aria-selected="true" data-install-tab="macos" data-i18n="install.tabMac">macOS Build &amp; DMG</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-install-tab="windows" data-i18n="install.tabWin">Windows Companion</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-install-tab="pair" data-i18n="install.tabPair">Pair Both Machines</button>
+            </div>
+
+            <button type="button" class="copy-btn" id="copyCodeBtn">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                <rect x="5.2" y="5.2" width="8.3" height="8.3" rx="1.6" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M10.8 5.2V3.8A1.3 1.3 0 0 0 9.5 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.7a1.3 1.3 0 0 0 1.3 1.3h1.4" stroke="currentColor" stroke-width="1.4"/>
+              </svg>
+              <span id="copyCodeLabel" data-i18n="install.copy">Copy commands</span>
+            </button>
+          </div>
+
+          <div class="code-stage">
+            <pre class="code-block mono" id="codePanelMac"><code>git clone https://github.com/Pygmalion03/CrossDesk.git
+cd CrossDesk/macos
+swift test
+./scripts/build-app.sh
+./scripts/build-dmg.sh
+open build/CrossDesk.app</code></pre>
+
+            <pre class="code-block mono" id="codePanelWin" hidden><code>git clone https://github.com/Pygmalion03/CrossDesk.git
+cd CrossDesk
+python tools\generate-stereo-check.py --out windows\StereoCheck.wav
+.\windows\scripts\build-windows.ps1
+.\windows\dist\win-x64\CrossDesk.exe</code></pre>
+
+            <pre class="code-block mono" id="codePanelPair" hidden><code># 1. On macOS: generate client mTLS identity and CrossDeskClient.cer
+./tools/crossdesk-pair.py init-mac
+
+# 2. On Windows: generate server cert and import CrossDeskClient.cer
+.\windows\scripts\pair-windows.ps1 -ClientCertPath .\CrossDeskClient.cer
+
+# 3. On macOS: import CrossDeskServer.cer and verify status
+./tools/crossdesk-pair.py import-server ./CrossDeskServer.cer
+./tools/crossdesk-pair.py status</code></pre>
+          </div>
+
+          <div class="install-note-row">
+            <p class="install-note" data-i18n="install.requirements">Requires macOS 13+ (Apple Silicon or Intel), Windows 10/11 with DDC/CI enabled on the shared monitor, and Deskflow installed on both hosts.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/icon.svg" alt="" width="22" height="22">
+        <span class="footer-name">CrossDesk</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-copy" data-i18n="footer.tagline">Open-source macOS and Windows desktop orchestration</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/Pygmalion03/CrossDesk" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/Pygmalion03/CrossDesk/releases" target="_blank" rel="noopener noreferrer" data-i18n="footer.releases">Releases</a>
+        <a href="#top" data-i18n="footer.top">Back to top</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

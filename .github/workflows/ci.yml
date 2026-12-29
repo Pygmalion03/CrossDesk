@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos-build-and-test:
+    name: macOS Swift Test & App Build
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Swift unit tests
+        working-directory: macos
+        run: swift test
+
+      - name: Build and verify signed CrossDesk.app
+        working-directory: macos
+        run: |
+          chmod +x scripts/build-app.sh
+          ./scripts/build-app.sh
+          test -d build/CrossDesk.app
+          codesign --verify --deep --strict build/CrossDesk.app
+
+  windows-build-and-test:
+    name: Windows .NET 8 Test & Publish
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run .NET unit tests
+        run: dotnet test windows/CrossDesk.sln -c Release
+
+      - name: Generate StereoCheck.wav
+        run: python tools/generate-stereo-check.py --out windows/StereoCheck.wav
+
+      - name: Publish Windows companion
+        run: dotnet publish windows/src/CrossDesk.Windows/CrossDesk.Windows.csproj -c Release -r win-x64 --self-contained false
+
+  tools-and-docs:
+    name: Tools Tests, Protocol & Docs Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run Python tool unit tests
+        run: python3 -m unittest discover -s tools/tests -v
+
+      - name: Validate JSON profiles and SVG XML assets
+        run: |
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import xml.etree.ElementTree as ET
+
+          for json_path in sorted(pathlib.Path("protocol").glob("*.json")):
+              json.loads(json_path.read_text(encoding="utf-8"))
+              print(f"JSON OK: {json_path}")
+
+          svg_paths = sorted(
+              list(pathlib.Path("assets").glob("*.svg"))
+              + list(pathlib.Path("docs").rglob("*.svg"))
+          )
+          assert svg_paths, "Expected SVG assets under assets/ or docs/"
+          for svg_path in svg_paths:
+              ET.parse(svg_path)
+              print(f"SVG OK: {svg_path}")
+          PY
+
+      - name: Validate showcase JavaScript syntax
+        run: node --check docs/app.js

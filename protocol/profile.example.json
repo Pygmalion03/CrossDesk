@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "language": "auto",
+  "network": {
+    "controlPort": 24801,
+    "discoveryPort": 24802,
+    "deskflowPort": 24800,
+    "preferWiredLan": true
+  },
+  "displays": {
+    "sharedMonitor": {
+      "label": "Studio 27\" QHD",
+      "macVendorId": 0,
+      "macModelId": 0,
+      "macDisplayNameMatch": "Studio 27",
+      "windowsHardwareIdMatch": "SHARED27",
+      "windowsMonitorNameMatch": "Studio 27",
+      "ddcMacInputCode": 18,
+      "ddcWindowsInputCode": 15,
+      "positionInDualMode": "left",
+      "macBuiltInLogicalHeight": 900,
+      "sharedLogicalHeight": 1440
+    },
+    "windowsPrimary": {
+      "label": "ProDisplay 27\" 4K",
+      "windowsHardwareIdMatch": "WINMAIN4K",
+      "windowsMonitorNameMatch": "ProDisplay 27"
+    },
+    "macBuiltIn": {
+      "label": "MacBook"
+    }
+  },
+  "audio": {
+    "windowsCaptureEndpointMatch": "ProDisplay 27",
+    "windowsDirectEndpointMatch": "Studio 27",
+    "macSharedSpeakerMatch": "Studio 27",
+    "macRightSpeakerName": "MacBook",
+    "defaultDailyRoute": 2,
+    "syncMasterVolume": true,
+    "outputGainPercent": 18,
+    "stereoPan": 0.0,
+    "macRightBoostDb": 6.0,
+    "bufferMs": 48
+  },
+  "kvm": {
+    "windowsScreenName": "WinDesktop",
+    "macScreenName": "MacBook",
+    "swapMacCtrlCmd": false,
+    "switchDelayMs": 90,
+    "switchCornerSize": 48,
+    "deskflowConfigPathMac": "",
+    "deskflowCorePathMac": "/Applications/Deskflow.app/Contents/MacOS/deskflow-core",
+    "deskflowExecutableWindows": ""
+  }
+}

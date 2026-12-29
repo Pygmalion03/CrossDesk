@@ -1,0 +1,30 @@
+# macOS / Swift
+.DS_Store
+macos/.build/
+macos/.swiftpm/
+macos/build/
+*.dmg
+
+# Windows / .NET
+windows/**/bin/
+windows/**/obj/
+windows/dist/
+*.user
+*.suo
+
+# Pairing secrets & local certificates (NEVER commit real user certs!)
+*.p12
+*.pfx
+*.key
+*.cer
+*.identity
+*.deskpair
+profile.local.json
+
+# Python / Misc
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.vscode/
+.idea/
+*.swp

@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" fill="none">
+  <defs>
+    <!-- Anodized dark aluminum tile surface -->
+    <linearGradient id="tileBg" x1="160" y1="96" x2="864" y2="928" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E2532"/>
+      <stop offset="40%" stop-color="#131821"/>
+      <stop offset="100%" stop-color="#0B0E14"/>
+    </linearGradient>
+
+    <!-- Crisp precision top rim specular highlight -->
+    <linearGradient id="rimHighlight" x1="512" y1="96" x2="512" y2="928" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.30"/>
+      <stop offset="16%" stop-color="#DCE6F5" stop-opacity="0.10"/>
+      <stop offset="68%" stop-color="#FFFFFF" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.36"/>
+    </linearGradient>
+
+    <!-- Subtle top brushed aluminum sheen -->
+    <radialGradient id="topSheen" cx="50%" cy="10%" r="60%" fx="50%" fy="8%">
+      <stop offset="0%" stop-color="#526585" stop-opacity="0.22"/>
+      <stop offset="62%" stop-color="#1B2331" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#0B0E14" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Left display: macOS Signal Cobalt -->
+    <linearGradient id="cobaltScreen" x1="184" y1="336" x2="462" y2="616" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="52%" stop-color="#146BE0"/>
+      <stop offset="100%" stop-color="#0A52B0"/>
+    </linearGradient>
+
+    <!-- Right display: Windows Precision Emerald -->
+    <linearGradient id="emeraldScreen" x1="562" y1="336" x2="840" y2="616" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2DD4A8"/>
+      <stop offset="52%" stop-color="#10A57F"/>
+      <stop offset="100%" stop-color="#0A755A"/>
+    </linearGradient>
+
+    <!-- Machined aluminum display outer housing -->
+    <linearGradient id="bezelMetal" x1="0" y1="316" x2="0" y2="636" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#364257"/>
+      <stop offset="100%" stop-color="#1D2432"/>
+    </linearGradient>
+
+    <!-- Subtle architectural glass reflection -->
+    <linearGradient id="glassGlint" x1="0%" y1="0%" x2="78%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.26"/>
+      <stop offset="44%" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Cobalt-to-Emerald luminous signal beam -->
+    <linearGradient id="beamCore" x1="252" y1="476" x2="772" y2="476" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.12"/>
+      <stop offset="22%" stop-color="#60A5FA" stop-opacity="0.96"/>
+      <stop offset="50%" stop-color="#F8FAFC" stop-opacity="1"/>
+      <stop offset="78%" stop-color="#34D399" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#2DD4A8" stop-opacity="0.12"/>
+    </linearGradient>
+
+    <linearGradient id="beamHalo" x1="234" y1="476" x2="790" y2="476" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0"/>
+      <stop offset="28%" stop-color="#3B82F6" stop-opacity="0.40"/>
+      <stop offset="50%" stop-color="#E6FAF5" stop-opacity="0.46"/>
+      <stop offset="72%" stop-color="#2DD4A8" stop-opacity="0.40"/>
+      <stop offset="100%" stop-color="#2DD4A8" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Stand anodized bar -->
+    <linearGradient id="standMetal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#536076"/>
+      <stop offset="100%" stop-color="#262F3E"/>
+    </linearGradient>
+
+    <!-- Precision cursor chevron fill -->
+    <linearGradient id="cursorFill" x1="472" y1="406" x2="574" y2="546" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#DCE5F2"/>
+    </linearGradient>
+
+    <!-- Soft drop shadow for outer macOS tile -->
+    <filter id="tileShadow" x="52" y="68" width="920" height="920" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#000000" flood-opacity="0.32"/>
+    </filter>
+
+    <!-- Controlled optical bloom for signal beam -->
+    <filter id="beamBlur" x="200" y="420" width="624" height="112" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+
+    <!-- Crisp shadow under the center chevron -->
+    <filter id="cursorShadow" x="430" y="376" width="176" height="208" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#05080D" flood-opacity="0.60"/>
+    </filter>
+
+    <!-- Authentic macOS Big Sur / Sequoia continuous squircle (832x832 centered in 1024x1024) -->
+    <path id="squirclePath" d="
+      M 512 96
+      C 748 96, 842 96, 885 139
+      C 928 182, 928 276, 928 512
+      C 928 748, 928 842, 885 885
+      C 842 928, 748 928, 512 928
+      C 276 928, 182 928, 139 885
+      C 96 842, 96 748, 96 512
+      C 96 276, 96 182, 139 139
+      C 182 96, 276 96, 512 96 Z
+    "/>
+
+    <clipPath id="tileClip">
+      <use href="#squirclePath"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer macOS anodized aluminum squircle -->
+  <g filter="url(#tileShadow)">
+    <use href="#squirclePath" fill="url(#tileBg)"/>
+  </g>
+
+  <!-- Clipped interior surface craftsmanship -->
+  <g clip-path="url(#tileClip)">
+    <!-- Ambient top specular sheen -->
+    <rect x="96" y="96" width="832" height="832" fill="url(#topSheen)"/>
+
+    <!-- Subtle architectural desk horizon line & center seam -->
+    <line x1="512" y1="160" x2="512" y2="864" stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="2"/>
+    <line x1="168" y1="704" x2="856" y2="704" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="2"/>
+
+    <!-- Subtle ambient reflections from both displays onto aluminum deck -->
+    <ellipse cx="322" cy="708" rx="146" ry="20" fill="#2563EB" fill-opacity="0.18"/>
+    <ellipse cx="702" cy="708" rx="146" ry="20" fill="#10B981" fill-opacity="0.18"/>
+
+    <!-- Left Display Stand (macOS) -->
+    <rect x="290" y="624" width="64" height="44" rx="5" fill="url(#standMetal)"/>
+    <rect x="234" y="664" width="176" height="18" rx="9" fill="url(#standMetal)"/>
+    <rect x="234" y="664" width="176" height="3" rx="1.5" fill="#FFFFFF" fill-opacity="0.22"/>
+
+    <!-- Right Display Stand (Windows) -->
+    <rect x="670" y="624" width="64" height="44" rx="5" fill="url(#standMetal)"/>
+    <rect x="614" y="664" width="176" height="18" rx="9" fill="url(#standMetal)"/>
+    <rect x="614" y="664" width="176" height="3" rx="1.5" fill="#FFFFFF" fill-opacity="0.22"/>
+
+    <!-- Left Precision Widescreen Display (Signal Cobalt - macOS) -->
+    <rect x="164" y="324" width="316" height="304" rx="40" fill="url(#bezelMetal)"/>
+    <rect x="165.5" y="325.5" width="313" height="301" rx="38.5" stroke="#FFFFFF" stroke-opacity="0.15" stroke-width="3"/>
+    <rect x="184" y="344" width="276" height="264" rx="24" fill="url(#cobaltScreen)"/>
+    <!-- Crisp diagonal glass sheen -->
+    <path d="M 208 344 L 436 344 C 449.2 344 460 354.8 460 368 L 460 444 L 184 532 L 184 368 C 184 354.8 194.8 344 208 344 Z" fill="url(#glassGlint)"/>
+    <!-- Subtle top menu bar hint -->
+    <rect x="278" y="366" width="88" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.34"/>
+
+    <!-- Right Precision Widescreen Display (Precision Emerald - Windows) -->
+    <rect x="544" y="324" width="316" height="304" rx="40" fill="url(#bezelMetal)"/>
+    <rect x="545.5" y="325.5" width="313" height="301" rx="38.5" stroke="#FFFFFF" stroke-opacity="0.15" stroke-width="3"/>
+    <rect x="564" y="344" width="276" height="264" rx="24" fill="url(#emeraldScreen)"/>
+    <!-- Crisp diagonal glass sheen -->
+    <path d="M 588 344 L 816 344 C 829.2 344 840 354.8 840 368 L 840 444 L 564 532 L 564 368 C 564 354.8 574.8 344 588 344 Z" fill="url(#glassGlint)"/>
+    <!-- Subtle top accent hint -->
+    <rect x="658" y="366" width="88" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.34"/>
+
+    <!-- Luminous Cobalt-to-Emerald Signal Beam Bridging Both Displays -->
+    <rect x="234" y="456" width="556" height="40" rx="20" fill="url(#beamHalo)" filter="url(#beamBlur)"/>
+    <rect x="252" y="464" width="520" height="24" rx="12" fill="url(#beamCore)"/>
+
+    <!-- Precision Signal Terminal Nodes Inside Each Screen -->
+    <circle cx="288" cy="476" r="14" fill="#EFF6FF" fill-opacity="0.94"/>
+    <circle cx="736" cy="476" r="14" fill="#ECFDF5" fill-opacity="0.94"/>
+
+    <!-- Clean Center Cursor Chevron (Refined architectural pointer, unmistakable at 1024px and 16px) -->
+    <g filter="url(#cursorShadow)">
+      <!-- Dark anodized knockout contour so chevron cuts cleanly across the signal bridge -->
+      <path d="M 468 400 L 584 476 L 468 552 L 498 476 Z" fill="#0E131B" stroke="#0E131B" stroke-width="24" stroke-linejoin="round"/>
+      <!-- Precision anodized white cursor chevron -->
+      <path d="M 468 400 L 584 476 L 468 552 L 498 476 Z" fill="url(#cursorFill)" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Precision outer chamfer rim lighting -->
+    <use href="#squirclePath" stroke="url(#rimHighlight)" stroke-width="6"/>
+  </g>
+</svg>

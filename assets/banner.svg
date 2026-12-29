@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" fill="none">
+  <defs>
+    <!-- Architectural daylight background -->
+    <linearGradient id="bannerBg" x1="0" y1="0" x2="1200" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8F9FB"/>
+      <stop offset="100%" stop-color="#EEF1F6"/>
+    </linearGradient>
+
+    <!-- Embedded icon gradients -->
+    <linearGradient id="miniTile" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E2532"/>
+      <stop offset="100%" stop-color="#0C1017"/>
+    </linearGradient>
+    <linearGradient id="miniCobalt" x1="12" y1="24" x2="36" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#0A52B0"/>
+    </linearGradient>
+    <linearGradient id="miniEmerald" x1="44" y1="24" x2="68" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2DD4A8"/>
+      <stop offset="100%" stop-color="#0A755A"/>
+    </linearGradient>
+    <linearGradient id="miniBeam" x1="18" y1="38" x2="62" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="50%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#2DD4A8"/>
+    </linearGradient>
+
+    <!-- Shared monitor dual ownership split gradient -->
+    <linearGradient id="sharedSplit" x1="564" y1="84" x2="732" y2="208" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A66C2" stop-opacity="0.16"/>
+      <stop offset="49%" stop-color="#0A66C2" stop-opacity="0.11"/>
+      <stop offset="51%" stop-color="#0D8A6A" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#0D8A6A" stop-opacity="0.18"/>
+    </linearGradient>
+
+    <!-- KVM Bridge Lines -->
+    <linearGradient id="kvmBridgeLeft" x1="726" y1="146" x2="764" y2="146" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A66C2"/>
+      <stop offset="100%" stop-color="#0D8A6A"/>
+    </linearGradient>
+    <linearGradient id="kvmBridgeRight" x1="956" y1="168" x2="996" y2="168" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0D8A6A"/>
+      <stop offset="100%" stop-color="#0A66C2"/>
+    </linearGradient>
+
+    <!-- Crisp subtle monitor shadow -->
+    <filter id="deskShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#111318" flood-opacity="0.07"/>
+    </filter>
+  </defs>
+
+  <!-- Outer rounded architectural canvas -->
+  <rect x="1" y="1" width="1198" height="398" rx="20" fill="url(#bannerBg)" stroke="#DDE1E8" stroke-width="1.5"/>
+
+  <!-- Subtle architectural drafting dividers on right half -->
+  <g stroke="#DCE2EC" stroke-width="1" stroke-opacity="0.65">
+    <line x1="536" y1="36" x2="536" y2="364"/>
+    <line x1="536" y1="266" x2="1152" y2="266"/>
+  </g>
+
+  <!-- Left Editorial Block -->
+  <g transform="translate(64, 76)">
+    <!-- Embedded CrossDesk App Icon (80x80) -->
+    <g>
+      <rect x="0" y="0" width="80" height="80" rx="18" fill="url(#miniTile)"/>
+      <rect x="1" y="1" width="78" height="78" rx="17" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1"/>
+      <rect x="11" y="23" width="25" height="26" rx="5" fill="url(#miniCobalt)"/>
+      <rect x="44" y="23" width="25" height="26" rx="5" fill="url(#miniEmerald)"/>
+      <rect x="18" y="34.5" width="44" height="3.2" rx="1.6" fill="url(#miniBeam)"/>
+      <path d="M 36 28.5 L 47 36.1 L 36 43.7 L 39 36.1 Z" fill="#FFFFFF" stroke="#0C1017" stroke-width="2.1" stroke-linejoin="round"/>
+      <rect x="18" y="54" width="11" height="2.4" rx="1.2" fill="#536076"/>
+      <rect x="51" y="54" width="11" height="2.4" rx="1.2" fill="#536076"/>
+    </g>
+
+    <!-- Brand Wordmark + Chinese Subtitle -->
+    <text x="100" y="42" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif" font-size="40" font-weight="700" letter-spacing="-1.2" fill="#111318">CrossDesk</text>
+    <text x="102" y="70" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Inter', sans-serif" font-size="16" font-weight="500" fill="#525B6B">跨屏桌面联动  ·  macOS + Windows</text>
+
+    <!-- Direct Value Proposition (Zero em-dashes, clean copy) -->
+    <text x="0" y="136" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif" font-size="18" font-weight="600" fill="#111318">One desk. Two operating systems. Zero friction.</text>
+    <text x="0" y="168" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif" font-size="14.5" fill="#525B6B">DDC/CI display switching, split-speaker 48 kHz stereo</text>
+    <text x="0" y="191" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif" font-size="14.5" fill="#525B6B">over pinned mTLS 1.2, unified volume, and headless KVM.</text>
+
+    <!-- Clean typographic legend (no boxed chips) -->
+    <g transform="translate(0, 240)">
+      <circle cx="6" cy="-4" r="4.5" fill="#0A66C2"/>
+      <text x="18" y="0" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="13.5" font-weight="600" fill="#111318">macOS</text>
+
+      <circle cx="96" cy="-4" r="4.5" fill="#0D8A6A"/>
+      <text x="108" y="0" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="13.5" font-weight="600" fill="#111318">Windows</text>
+
+      <circle cx="204" cy="-4" r="4.5" fill="#64748B"/>
+      <text x="216" y="0" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="13.5" font-weight="500" fill="#525B6B">Zero Cloud LAN</text>
+    </g>
+  </g>
+
+  <!-- Right 3-Monitor Physical Desk Schematic -->
+  <g transform="translate(0, -6)">
+    <!-- 1. Left Display: Shared Studio 27" QHD (Switches Cobalt <-> Emerald) -->
+    <g filter="url(#deskShadow)">
+      <!-- Stand -->
+      <rect x="639" y="226" width="18" height="32" rx="2" fill="#C7CFDC"/>
+      <rect x="610" y="256" width="76" height="7" rx="3.5" fill="#B7C0CF"/>
+      <!-- Housing -->
+      <rect x="562" y="86" width="172" height="142" rx="12" fill="#FFFFFF" stroke="#0A66C2" stroke-width="2"/>
+      <!-- Screen panel with split Cobalt/Emerald switch preview -->
+      <rect x="570" y="94" width="156" height="120" rx="6" fill="url(#sharedSplit)"/>
+      <!-- Diagonal switch boundary inside shared screen -->
+      <line x1="672" y1="94" x2="622" y2="214" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.85"/>
+      <!-- Top ownership accent bar -->
+      <rect x="570" y="94" width="78" height="4" rx="2" fill="#0A66C2"/>
+      <rect x="648" y="94" width="78" height="4" rx="2" fill="#0D8A6A"/>
+      <!-- Screen labels -->
+      <text x="582" y="120" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="12" font-weight="600" fill="#111318">Studio 27" QHD</text>
+      <text x="582" y="140" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="10.5" font-weight="600" fill="#0A66C2">HDMI 2 (0x12)</text>
+      <text x="582" y="158" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="10.5" font-weight="600" fill="#0D8A6A">DP 1 (0x0F)</text>
+      <text x="582" y="200" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="10.5" font-weight="500" fill="#525B6B">Shared · Left Audio (L)</text>
+    </g>
+
+    <!-- Bridge 1: Left <-> Center (KVM / Native Switch) -->
+    <g>
+      <line x1="737" y1="157" x2="769" y2="157" stroke="url(#kvmBridgeLeft)" stroke-width="2.5" stroke-dasharray="4 3"/>
+      <polygon points="739,152 732,157 739,162" fill="#0A66C2"/>
+      <polygon points="767,152 774,157 767,162" fill="#0D8A6A"/>
+    </g>
+
+    <!-- 2. Center Display: Windows Primary ProDisplay 27" 4K -->
+    <g filter="url(#deskShadow)">
+      <!-- Stand -->
+      <rect x="859" y="226" width="20" height="32" rx="2" fill="#C7CFDC"/>
+      <rect x="826" y="256" width="86" height="7" rx="3.5" fill="#B7C0CF"/>
+      <!-- Housing -->
+      <rect x="776" y="78" width="186" height="150" rx="12" fill="#FFFFFF" stroke="#0D8A6A" stroke-width="2"/>
+      <!-- Screen interior -->
+      <rect x="784" y="86" width="170" height="128" rx="6" fill="#0D8A6A" fill-opacity="0.08"/>
+      <rect x="784" y="86" width="170" height="4" rx="2" fill="#0D8A6A"/>
+      <!-- Minimal wireframe desktop layout cues -->
+      <rect x="796" y="140" width="76" height="42" rx="4" fill="#FFFFFF" stroke="#0D8A6A" stroke-opacity="0.26" stroke-width="1"/>
+      <rect x="880" y="140" width="62" height="42" rx="4" fill="#FFFFFF" stroke="#0D8A6A" stroke-opacity="0.26" stroke-width="1"/>
+      <!-- Screen labels -->
+      <text x="796" y="112" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="12" font-weight="600" fill="#111318">ProDisplay 27" 4K</text>
+      <text x="796" y="129" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="10.5" font-weight="600" fill="#0D8A6A">Windows Primary</text>
+      <text x="796" y="202" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="10.5" fill="#525B6B">3840x2160 · WASAPI 48kHz</text>
+    </g>
+
+    <!-- Bridge 2: Center <-> Right (Proportional 0..61% Edge Mapping) -->
+    <g>
+      <line x1="966" y1="180" x2="998" y2="180" stroke="url(#kvmBridgeRight)" stroke-width="2.5" stroke-dasharray="4 3"/>
+      <polygon points="968,175 961,180 968,185" fill="#0D8A6A"/>
+      <polygon points="996,175 1003,180 996,185" fill="#0A66C2"/>
+      <text x="982" y="166" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="10" font-weight="600" fill="#525B6B">0..61%</text>
+    </g>
+
+    <!-- 3. Right Laptop: MacBook Built-In -->
+    <g filter="url(#deskShadow)">
+      <!-- Laptop lid -->
+      <rect x="1006" y="144" width="132" height="104" rx="10" fill="#FFFFFF" stroke="#0A66C2" stroke-width="2"/>
+      <rect x="1013" y="151" width="118" height="86" rx="5" fill="#0A66C2" fill-opacity="0.09"/>
+      <rect x="1013" y="151" width="118" height="4" rx="2" fill="#0A66C2"/>
+      <!-- Laptop aluminum deck -->
+      <path d="M 996 248 L 1148 248 C 1148 257 1141 262 1131 262 L 1013 262 C 1003 262 996 257 996 248 Z" fill="#C9D1DF"/>
+      <rect x="1056" y="248" width="32" height="4" rx="2" fill="#9AA5B8"/>
+      <!-- Labels -->
+      <text x="1022" y="176" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="12" font-weight="600" fill="#111318">MacBook</text>
+      <text x="1022" y="193" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="10.5" font-weight="600" fill="#0A66C2">macOS Host</text>
+      <text x="1022" y="226" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="10" fill="#525B6B">Right Audio (R)</text>
+    </g>
+
+    <!-- Clean Split-Stereo Acoustic Arc Positioned Well Above Bottom Protocol Strip -->
+    <path d="M 648 276 C 648 318, 1072 318, 1072 276" stroke="#0A66C2" stroke-opacity="0.34" stroke-width="1.6" stroke-dasharray="5 4" fill="none"/>
+    <circle cx="648" cy="276" r="3" fill="#0A66C2"/>
+    <circle cx="1072" cy="276" r="3" fill="#0A66C2"/>
+    <text x="860" y="324" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="11.5" font-weight="600" fill="#0A66C2">Split-Speaker Stereo (Left Monitor + Right MacBook)</text>
+
+    <!-- Bottom Architectural Protocol Summary Line (Zero overlap!) -->
+    <text x="860" y="362" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="11.5" font-weight="500" fill="#525B6B">DDC/CI VCP 0x60   ·   mTLS :24801 Stereo   ·   Deskflow KVM :24800</text>
+  </g>
+</svg>
