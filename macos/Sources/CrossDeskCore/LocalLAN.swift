@@ -11,7 +11,13 @@ public enum DiscoveryPacket {
     }
 
     public static func isValidReply(_ data: Data, expectedId: String) -> Bool {
-        data == expectedReply(id: expectedId)
+        let prefix = Data(WireConstants.discoveryReplyPrefix.utf8)
+        guard data.count == prefix.count + expectedId.utf8.count,
+              data.starts(with: prefix) else {
+            return false
+        }
+        let replyId = String(decoding: data.dropFirst(prefix.count), as: UTF8.self)
+        return replyId.caseInsensitiveCompare(expectedId) == .orderedSame
     }
 }
 
@@ -128,7 +134,7 @@ public struct LocalLAN: Equatable, Sendable {
         }
         guard bound == 0 else { return nil }
 
-        let id = UUID().uuidString
+        let id = UUID().uuidString.lowercased()
         let request = DiscoveryPacket.makeRequest(id: id)
         let sent = withUnsafePointer(to: &target) { dest in
             request.withUnsafeBytes { buf in

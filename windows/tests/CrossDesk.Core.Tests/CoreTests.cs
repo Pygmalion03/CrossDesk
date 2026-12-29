@@ -203,6 +203,12 @@ public sealed class WireProtocolTests
         Assert.Equal("CrossDesk/2!" + nonce.ToString("D"), Encoding.ASCII.GetString(reply));
         Assert.True(WireProtocol.TryParseDiscoveryReply(reply, out Guid parsedReply));
         Assert.Equal(nonce, parsedReply);
+
+        // Uppercase UUIDs (such as Apple Foundation UUID.uuidString) must be echoed verbatim.
+        string upperId = nonce.ToString("D").ToUpperInvariant();
+        byte[] upperReq = Encoding.ASCII.GetBytes("CrossDesk/2?" + upperId);
+        Assert.True(WireProtocol.TryCreateDiscoveryReply(upperReq, out byte[] upperReply));
+        Assert.Equal("CrossDesk/2!" + upperId, Encoding.ASCII.GetString(upperReply));
     }
 
     [Fact]

@@ -181,12 +181,15 @@ public static class WireProtocol
 
     public static bool TryCreateDiscoveryReply(ReadOnlySpan<byte> requestPacket, out byte[] replyPacket)
     {
-        if (!TryParseDiscoveryRequest(requestPacket, out Guid nonce))
+        if (!TryParseDiscoveryRequest(requestPacket, out _))
         {
             replyPacket = Array.Empty<byte>();
             return false;
         }
-        replyPacket = BuildDiscoveryReply(nonce);
+        // Preserve the requester's exact UUID casing so uppercase (Apple UUID.uuidString)
+        // and lowercase clients both match verbatim.
+        replyPacket = requestPacket.ToArray();
+        replyPacket[DiscoveryPrefixLength - 1] = (byte)'!';
         return true;
     }
 

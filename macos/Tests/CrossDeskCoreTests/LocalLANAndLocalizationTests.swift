@@ -44,6 +44,7 @@ struct LocalLANAndLocalizationTests {
         #expect(String(decoding: req, as: UTF8.self) == "CrossDesk/2?\(id)")
         #expect(String(decoding: rep, as: UTF8.self) == "CrossDesk/2!\(id)")
         #expect(DiscoveryPacket.isValidReply(rep, expectedId: id))
+        #expect(DiscoveryPacket.isValidReply(DiscoveryPacket.expectedReply(id: id.lowercased()), expectedId: id.uppercased()))
         #expect(!DiscoveryPacket.isValidReply(req, expectedId: id))
         #expect(!DiscoveryPacket.isValidReply(DiscoveryPacket.expectedReply(id: "other"), expectedId: id))
     }
