@@ -71,6 +71,9 @@ echo "==> Code signing $APP_BUNDLE..."
 SIGN_IDENTITY="${CROSSDESK_SIGN_IDENTITY:-}"
 if [ -n "$SIGN_IDENTITY" ]; then
     codesign --force --options runtime --sign "$SIGN_IDENTITY" "$APP_BUNDLE"
+elif security find-identity -p codesigning 2>/dev/null | grep -Fq '"CrossDesk Local Dev"'; then
+    echo "    Using local keychain certificate: CrossDesk Local Dev (preserves TCC Accessibility across rebuilds)"
+    codesign --force --sign "CrossDesk Local Dev" "$APP_BUNDLE"
 else
     codesign --force --identifier "$BUNDLE_ID" --sign - "$APP_BUNDLE"
 fi
